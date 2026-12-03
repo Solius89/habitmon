@@ -759,7 +759,7 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .drow .dtx small{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .drow .dtx{min-width:0}
 /* iPhone home-screen app: keep clear of the status bar / notch */
-.topbar{padding-top:calc(10px + env(safe-area-inset-top))}
+.topbar{padding-top:calc(18px + env(safe-area-inset-top))}
 .modal{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 #open{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 #splash{padding-top:calc(24px + env(safe-area-inset-top))}
@@ -1294,7 +1294,7 @@ let DEXALL=false,DEXQ='',DEXOPEN=null,DEXLEG=false;
 function rDex(){const seen=C.filter((c,i)=>anyOwn(i)).length,q=DEXQ.toLowerCase();
  let h=`<div class="bhead"><h2>Habitdex</h2><span class="pill">${seen}/${TOT()} owned</span></div>
  <div class="addrow" style="margin:6px 0 8px"><input type="text" id="dexq" placeholder="Search by name or type" value="${esc(DEXQ)}" aria-label="Search the Habitdex"></div>
- <label class="set" style="cursor:pointer"><input type="checkbox" data-a="dexall" ${DEXALL?'checked':''}> Reveal every Habitmon (spoilers)</label><div class="dex2">`;
+ <div class="dex2">`;
  DEXORD.forEach(i=>{const c=C[i];const s=anyOwn(i)||DEXALL;if(q&&!(s&&(c.n.toLowerCase().includes(q)||c.t.join(' ').includes(q))))return;
   const op=DEXOPEN===i;
   h+=`<button class="drow ${s?'':'unseen'} ${op?'open':''}" data-a="dexo" data-i="${i}" aria-expanded="${op}"><span class="dn">${pad(C[i].no)}</span><span class="dimg"><img src="art/${slug(c.n)}.jpg" alt="" style="object-position:center ${c.pos??45}%"></span><span class="dtx"><b>${s?esc(c.n):'???'}</b><span>${s?c.t.map(t=>`<i class="dty" style="background:${TYC[t]}">${t}</i>`).join(''):''}${s?` <small>${c.cat} Habitmon</small>`:''}</span></span>${anyOwn(i)?'<span class="got">✓</span>':''}</button>`;
@@ -1513,8 +1513,8 @@ document.addEventListener('click',e=>{
  if(a==='dexback'){TAB='binder';render();scrollTo(0,0);return}
  if(a==='dexbig'){const i=+b.dataset.i,c=C[i],lg=b.dataset.leg;const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';m.innerHTML=`<div class="box"><img src="art/${slug(c.n)}${lg?'-leg':''}.jpg" alt="${esc(c.n)}" style="width:100%;border-radius:18px;box-shadow:0 10px 30px #000a"><h2 style="margin:4px 0 0;text-align:center">${esc(c.n)}${lg?' ♛':''}</h2><p class="sub" style="text-align:center">No. ${pad(C[i].no)} · ${c.cat} Habitmon</p><button class="btn q" data-a="closeModal">Close</button></div>`;return}
  if(a==='dexleg'){DEXLEG=!DEXLEG;render();return}
- if(a==='dexgo'){const i=+b.dataset.i;if(!anyOwn(i)&&!DEXALL){toast('Not owned yet. Tick “Reveal every Habitmon” to peek.');return}if(DEXOPEN===i)return;DEXLEG=false;const y0=b.getBoundingClientRect().top;DEXOPEN=i;DEXQ='';render();const el=document.querySelector(`.dexp .cl[data-i="${i}"]`);if(el)scrollBy({top:el.getBoundingClientRect().top-y0,behavior:'instant'});return}
- if(a==='dexo'){const i=+b.dataset.i;if(!anyOwn(i)&&!DEXALL){toast('Not owned yet. Tick “Reveal every Habitmon” to peek.');return}DEXLEG=false;DEXOPEN=DEXOPEN===i?null:i;render();return}
+ if(a==='dexgo'){const i=+b.dataset.i;if(!anyOwn(i)&&!DEXALL){toast('Not owned yet');return}if(DEXOPEN===i)return;DEXLEG=false;const y0=b.getBoundingClientRect().top;DEXOPEN=i;DEXQ='';render();const el=document.querySelector(`.dexp .cl[data-i="${i}"]`);if(el)scrollBy({top:el.getBoundingClientRect().top-y0,behavior:'instant'});return}
+ if(a==='dexo'){const i=+b.dataset.i;if(!anyOwn(i)&&!DEXALL){toast('Not owned yet');return}DEXLEG=false;DEXOPEN=DEXOPEN===i?null:i;render();return}
  if(a==='shinfo'){shardInfo();return}
  if(a==='pg'){turn(+b.dataset.d);return}
  if(a==='bfull'){document.body.classList.toggle('bfull');scrollTo(0,0);requestAnimationFrame(fitBinder);return}
@@ -1538,7 +1538,6 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(!
  else if(a==='ht'){h.target=Math.max(1,Math.min(20,v));save()}
  else if(a==='cc'){S.cfg.choreCoins=Math.min(200,v);save()}
  else if(a==='cp'){S.cfg.chorePen=Math.min(200,v);save()}
- else if(a==='dexall'){DEXALL=b.checked;render()}
 
  else if(a==='mp'){S.cfg.missPen=Math.min(200,v);save()}
  else if(a==='mb'){S.cfg.missBond=Math.min(20,v);save()}
