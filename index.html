@@ -758,6 +758,12 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .drow .dtx>span{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .drow .dtx small{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .drow .dtx{min-width:0}
+/* iPhone home-screen app: keep clear of the status bar / notch */
+.topbar{padding-top:calc(10px + env(safe-area-inset-top))}
+.modal{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+#open{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#splash{padding-top:env(safe-area-inset-top)}
+#toast{margin-bottom:env(safe-area-inset-bottom)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
