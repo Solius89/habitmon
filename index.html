@@ -998,7 +998,7 @@ const IDX=Object.fromEntries(C.map((c,i)=>[c.n,i]));
 const SECRET=C.findIndex(c=>c.secret);
 const pd=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
 const fk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const today=()=>fk(new Date());
+const DAYH=3;const today=()=>fk(new Date(Date.now()-DAYH*36e5));
 const addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return fk(d)};
 const monday=k=>{const d=pd(k),w=(d.getDay()+6)%7;return addD(k,-w)};
 const weekKeys=k=>{const m=monday(k);return[0,1,2,3,4,5,6].map(i=>addD(m,i))};
