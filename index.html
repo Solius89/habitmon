@@ -787,6 +787,8 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .wbk{display:inline-flex;gap:4px;flex-wrap:nowrap}
 .wbk i{font-style:normal;font-size:11px;font-weight:600;padding:0 6px;border-radius:999px;border:1px solid #ffffff22;color:#ffffff55;white-space:nowrap}
 .wbk i.on{color:#ff8fbf;border-color:#ff8fbf66;background:#ff8fbf14}
+.sband.shardb{background:linear-gradient(180deg,#174a5c,#0f3040)}
+.shardb .mtx{color:#bfe9f2}.shardb .mtx b{color:#7fe3f3;display:flex;align-items:center;gap:6px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1030,6 +1032,7 @@ const PACKS={
  basic:{name:'Basic',cost:100,n:3,rd:.15,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#43a3a6',c2:'#143f52',cr:'#eef1f4',art:'Cindercub',desc:['3 cards','About a day of habits']},
  prem:{name:'Premium',cost:700,n:5,rd:.35,w:[.6,.32,.08],sh:2,lg:2,g:'uncommon',c1:'#f7ac90',c2:'#a83f5a',cr:'#eef1f4',art:'Octopulse',desc:['5 cards, at least one Rare or better','Double Shiny and Legendary chance','About a week of habits']},
  myth:{name:'Mythical',cost:4000,n:5,w:[0,.65,.35],sh:2,lg:2,g:'rare',c1:'#ff8fc8',c2:'#5a0d36',cr:'#eef1f4',art:'Ghowl',desc:[]},
+ shard:{name:'Shard',cost:250,cur:'shards',n:1,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#5fd3e6',c2:'#14405a',cr:'#eef1f4',art:'Quiksilva',desc:['1 card you don\'t own yet, guaranteed','Bought with shards']},
  elite:{name:'Elite',cost:3000,n:5,rd:.6,w:[.45,.4,.15],sh:3,lg:3,g:'rare',c1:'#7a6fe0',c2:'#1c1a52',cr:'#eef1f4',art:'Dreadstag',desc:['5 cards, at least one Super Rare','Triple Shiny and Legendary chance','About a month of habits']}};
 const ZZ=(()=>{const n=16,d=2.4,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${(100-(k%2?d:0)).toFixed(2)}%`);return `polygon(${p.join(',')})`})();
 const ZT=(()=>{const n=16,d=22,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${k%2?100-d:100}%`);return `polygon(${p.join(',')})`})();
@@ -1197,8 +1200,12 @@ function grant(p){const key=p.i+p.v,before=S.owned[key]||0;if(!S.recent)S.recent
   }
  return p}
 let OPEN=null;
+function newPull(){const P=PACKS.shard,ok=i=>!anyOwn(i)&&!LINEOF[i]&&!C[i].myth&&!C[i].noart;
+ let r=Math.random(),ri=r>P.w[0]+P.w[1]?2:r>P.w[0]?1:0;const order=[ri,...[0,1,2].filter(x=>x!==ri)];
+ for(const k of order){const pool=C.map((c,i)=>i).filter(i=>C[i].r===RAR[k]&&ok(i));if(pool.length)return{i:pool[Math.floor(Math.random()*pool.length)],v:'n'}}return null}
 function openPack(id,free){const P=PACKS[id];
  if(id==='myth'&&!mythChance()){toast('Unlocks with a 30-day habit streak');return}
+ if(P.cur==='shards'){const p=newPull();if(!p){toast('You own every card it can give!');return}if(S.shards<P.cost){toast('Not enough shards yet');return}S.shards-=P.cost;const res=[grant(p)];S.packs++;save();OPEN={id,res,k:-1,flipped:false};showOpen();return}
  if(!free){if(S.coins<P.cost){toast('Not enough coins yet');return}S.coins-=P.cost}
  if(id==='myth'){P._slot=Math.random()<mythChance();P._hit=P._slot}
  if(id==='welcome')S.welcome=false;
@@ -1270,33 +1277,34 @@ function rToday(){const k=today(),d=D(k);let h=`<h2>${label(k)}</h2>`;{const las
  <div class="addrow"><input type="text" id="choreIn" placeholder="Add a chore" maxlength="60" aria-label="New chore"><button class="btn t" data-a="addchore">Add</button></div>`;
  return h}
 let SHOPTAB='packs';
-function ptile(id,o){const P=PACKS[id];o=o||{};const can=o.free||S.coins>=P.cost;
+function ptile(id,o){const P=PACKS[id];o=o||{};const sh=P.cur==='shards',can=o.free||(sh?S.shards:S.coins)>=P.cost;
  return `<button class="ptile ${o.cls||''} ${o.lock?'lk':''}" data-a="pinfo" data-p="${id}" aria-label="${P.name} pack">
   ${o.tag?`<span class="ptag">${o.tag}</span>`:''}<div class="pslot">${packHTML(id)}</div><b class="pn">${o.title||P.name}</b>
-  <span class="pprice ${o.lock?'lock':can?'':'no'}">${o.lock?'🔒 Locked':o.free?'FREE':`<span class="coin"></span>${P.cost.toLocaleString()}`}</span></button>`}
+  <span class="pprice ${o.lock?'lock':can?'':'no'}">${o.lock?'🔒 Locked':o.free?'FREE':`<span class="${sh?'shard':'coin'}"></span>${P.cost.toLocaleString()}`}</span></button>`}
 function rPacks(){let h=`
  <div class="stabs">${[['packs','Packs'],['cos','Cosmetics']].map(([k,n])=>`<button data-a="shoptab" data-t="${k}" class="${SHOPTAB===k?'on':''}">${n}</button>`).join('')}</div>`;
  if(SHOPTAB==='cos'){return h+cosShop()}
  h+=`<div class="sband"><div class="sbt"><b>Card packs</b></div><div class="pgrid">`;
  ['basic','prem','elite'].forEach(id=>h+=ptile(id));
  h+=`</div></div>`;
+ {const left=C.filter((c,i)=>!anyOwn(i)&&!LINEOF[i]&&!c.myth).length;h+=`<div class="sband shardb"><div class="pgrid">${ptile('shard')}<div class="mtx"><b><span class="shard"></span> Shard pack</b><span>1 card you don't own yet</span><span class="big">Guaranteed new</span><span>${left} cards left it can give · you have ${S.shards} shards</span></div></div></div>`}
  const c=mythChance(),st=bestStreak(),nx=30-(st%30);
  h+=`<div class="sband myth"><div class="pgrid">${ptile('myth',{lock:!c,tag:c?Math.round(c*100)+'%':null})}<div class="mtx"><b>✦ Mythical pack</b><span>5 cards, Rare or better</span>${c?`<span class="big">${Math.round(c*100)}% Mythical chance</span><span>+20% in ${nx} day${nx===1?'':'s'} of streak</span>`:`<span class="big">Unlocks at a 30-day habit streak</span><span>Best streak now: ${st} day${st===1?'':'s'}</span>`}</div></div></div>`;
  return h}
-function pinfo(id){const P=PACKS[id],m=$('modal'),myth=id==='myth',lk=myth&&!mythChance();
+function pinfo(id){const P=PACKS[id],m=$('modal'),myth=id==='myth',lk=myth&&!mythChance(),sh=P.cur==='shards',bal=sh?S.shards:S.coins;
  const sub=myth?(lk?'Unlocks at a 30-day habit streak':`${Math.round(mythChance()*100)}% chance of a Mythical inside`):P.desc[0];
- const pc=x=>(x*100).toFixed(x<.01?1:0)+'%';const odds=[`<b>Each card</b>`,...(myth?[`Rare ${pc(P.w[1])} · Super Rare ${pc(P.w[2])}`,`Mythical: ${Math.round(mythChance()*100)}% per pack (+20% per 30-day streak)`]:[`Common ${pc(P.w[0])} · Rare ${pc(P.w[1])} · Super Rare ${pc(P.w[2])}`]),
+ const pc=x=>(x*100).toFixed(x<.01?1:0)+'%';const odds=sh?['<b>1 card</b>','Always one you don\'t own yet',`Common ${pc(P.w[0])} · Rare ${pc(P.w[1])} · Super Rare ${pc(P.w[2])}`,'If none are left at that rarity, it picks from another','No Mythicals or habit cards']:[`<b>Each card</b>`,...(myth?[`Rare ${pc(P.w[1])} · Super Rare ${pc(P.w[2])}`,`Mythical: ${Math.round(mythChance()*100)}% per pack (+20% per 30-day streak)`]:[`Common ${pc(P.w[0])} · Rare ${pc(P.w[1])} · Super Rare ${pc(P.w[2])}`]),
   ...(P.g&&!myth?[`Guaranteed: at least one ${P.g==='rare'?'Super Rare':'Rare or better'}`]:[]),
   ...(P.rd?[`Each extra Super Rare in the same pack: ${pc(P.w[2]*P.rd)}`]:[]),
   `Shiny ${(SHINY*P.sh*100).toFixed(1)}% <small>(if you own the normal card)</small>`,`Legendary ${(LEGEND*P.lg*100).toFixed(1)}% <small>(final evolutions only, if you own the Shiny)</small>`,
   `Habit cards: only through Bond`];
- const can=!lk&&S.coins>=P.cost;
+ const can=!lk&&bal>=P.cost&&(!sh||!!newPull());
  m.classList.remove('hide');m.classList.add('pmod');document.body.style.overflow='hidden';
  m.innerHTML=`<div class="box pinf" style="--c1:${P.c1};--c2:${P.c2}"><button class="xbtn" data-a="closeModal" aria-label="Close">✕</button><div class="phero"><div class="dots"></div><div class="pbig">${packHTML(id)}</div></div>
  <h2 class="ptitle">${P.name} Pack</h2><p class="psub">${sub}</p>
  <div class="podds hide" id="podds">${odds.map(x=>`<div>${x}</div>`).join('')}</div>
- <div class="pbtns"><button class="btn q" data-a="podds">Odds</button>${lk?`<button class="btn q" disabled>🔒 Locked</button>`:`<button class="btn buyb ${can?'':'no'}" id="holdbuy" data-p="${id}" ${can?'':'aria-disabled="true"'}><i></i><span><span class="coin"></span> ${P.cost.toLocaleString()}</span></button>`}</div>
- <p class="phint">${lk?'Keep any daily habit going for 30 days':can?'Press and hold to buy':`${(P.cost-S.coins).toLocaleString()} more coins needed`}</p>
+ <div class="pbtns"><button class="btn q" data-a="podds">Odds</button>${lk?`<button class="btn q" disabled>🔒 Locked</button>`:`<button class="btn buyb ${can?'':'no'}" id="holdbuy" data-p="${id}" ${can?'':'aria-disabled="true"'}><i></i><span><span class="${sh?'shard':'coin'}"></span> ${P.cost.toLocaleString()}</span></button>`}</div>
+ <p class="phint">${lk?'Keep any daily habit going for 30 days':can?'Press and hold to buy':(sh&&!newPull()?'You own every card it can give':`${(P.cost-bal).toLocaleString()} more ${sh?'shards':'coins'} needed`)}</p>
  </div>`;
  const hb=$('holdbuy');if(hb&&can){let t=null;let hs=null;const go=e=>{e.preventDefault();if(t)return;hb.classList.add('hold');hs=SFX.hum();t=setTimeout(()=>{t=null;if(hs){hs();hs=null}SFX.unc();hb.classList.remove('hold');if(navigator.vibrate)navigator.vibrate(30);closeModal();openPack(id)},800)};const stop=()=>{if(t){clearTimeout(t);t=null}if(hs){hs();hs=null}hb.classList.remove('hold')};
   hb.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,stop));hb.addEventListener('contextmenu',e=>e.preventDefault());
