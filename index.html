@@ -984,7 +984,7 @@ function card(c,i,mini){const prev=c.st?C[prevOf(i)]:null;
   <div class="art">${c.noart?`<div class="noart">Art coming soon</div>`:`<img src="art/${slug(c.n)}.jpg" alt="${c.n}" style="object-position:center ${c.pos??45}%" >`}<div class="holo"></div></div>
   <div class="strip">${c.cat} Habitmon · ${c.h} · ${c.w}</div>
   <div class="dex"><b>Habitdex No. ${pad(c.no)}</b><p>${c.d}</p></div>
-  <div class="foot"><span>Illus. Gemini × Sam</span><span><span class="rs rs-${c.r}">${RS[c.r]} ${c.r.toUpperCase()}</span> ${pad(c.no)}/150<span class="setm">S1</span></span></div>
+  <div class="foot"><span>Illus. Gemini × Sam</span><span><span class="rs rs-${c.r}">${RS[c.r]} ${({common:'COMMON',uncommon:'RARE',rare:'SUPER RARE',mythical:'MYTHICAL'})[c.r]}</span> ${pad(c.no)}/150<span class="setm">S1</span></span></div>
  </div><div class="irid"></div><div class="sheen"></div><div class="sparks"></div>${["a","b","c","d"].map(k=>`<svg class="cn ${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 14.6 9.4 24 12 14.6 14.6 12 24 9.4 14.6 0 12 9.4 9.4z" fill="#fff6c9" stroke="#c9952c" stroke-width="1"/></svg>`).join("")}<div class="glare"></div></div>`}
 const STAR='<path d="M12 0 14.6 9.4 24 12 14.6 14.6 12 24 9.4 14.6 0 12 9.4 9.4z" fill="currentColor"/>';
 const BK={std:'standard',shn:'shiny',leg:'legendary',myth:'mythical'};
@@ -1028,9 +1028,9 @@ const DEFH=()=>[
  {id:'read',name:'Read',ic:'📖',type:'daily',coins:10,opt:true,on:true}];
 const PACKS={
  basic:{name:'Basic',cost:100,n:3,rd:.15,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#43a3a6',c2:'#143f52',cr:'#eef1f4',art:'Cindercub',desc:['3 cards','About a day of habits']},
- prem:{name:'Premium',cost:700,n:5,rd:.35,w:[.6,.32,.08],sh:2,lg:2,g:'uncommon',c1:'#f7ac90',c2:'#a83f5a',cr:'#eef1f4',art:'Octopulse',desc:['5 cards, at least one Uncommon or better','Double Shiny and Legendary chance','About a week of habits']},
+ prem:{name:'Premium',cost:700,n:5,rd:.35,w:[.6,.32,.08],sh:2,lg:2,g:'uncommon',c1:'#f7ac90',c2:'#a83f5a',cr:'#eef1f4',art:'Octopulse',desc:['5 cards, at least one Rare or better','Double Shiny and Legendary chance','About a week of habits']},
  myth:{name:'Mythical',cost:4000,n:5,w:[0,.65,.35],sh:2,lg:2,g:'rare',c1:'#ff8fc8',c2:'#5a0d36',cr:'#eef1f4',art:'Ghowl',desc:[]},
- elite:{name:'Elite',cost:3000,n:5,rd:.6,w:[.45,.4,.15],sh:3,lg:3,g:'rare',c1:'#7a6fe0',c2:'#1c1a52',cr:'#eef1f4',art:'Dreadstag',desc:['5 cards, at least one Rare','Triple Shiny and Legendary chance','About a month of habits']}};
+ elite:{name:'Elite',cost:3000,n:5,rd:.6,w:[.45,.4,.15],sh:3,lg:3,g:'rare',c1:'#7a6fe0',c2:'#1c1a52',cr:'#eef1f4',art:'Dreadstag',desc:['5 cards, at least one Super Rare','Triple Shiny and Legendary chance','About a month of habits']}};
 const ZZ=(()=>{const n=16,d=2.4,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${(100-(k%2?d:0)).toFixed(2)}%`);return `polygon(${p.join(',')})`})();
 const ZT=(()=>{const n=16,d=22,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${k%2?100-d:100}%`);return `polygon(${p.join(',')})`})();
 const PKPOOL={basic:c=>!c.st&&!c.myth&&!c.fin,prem:c=>c.st&&!c.fin,elite:c=>c.fin&&!c.myth,myth:c=>c.myth&&!c.secret};
@@ -1039,7 +1039,7 @@ function packHTML(id){const P=PACKS[id];return `<div class="pkw" style="--c1:${P
 const RAR=['common','uncommon','rare'];
 const TIERS=[1,3,6,10,15],TN=['Bronze','Silver','Gold','Platinum','Prismatic'];
 const SHV={common:1,uncommon:2,rare:5,mythical:10},VM={n:1,s:3,u:6};
-const UPG={common:100,uncommon:250,rare:600,mythical:1500};
+const RNAME={common:'Common',uncommon:'Rare',rare:'Super Rare',mythical:'Mythical'};const UPG={common:100,uncommon:250,rare:600,mythical:1500};
 const SHINY=0.015,LEGEND=0.005;
 const VN={n:'Normal',s:'Shiny',u:'Legendary'};
 const HICON=['meds','water','floss','walk','bed','nails','gym','chores','treat','bins','weigh','read'];
@@ -1281,13 +1281,13 @@ function rPacks(){let h=`
  ['basic','prem','elite'].forEach(id=>h+=ptile(id));
  h+=`</div></div>`;
  const c=mythChance(),st=bestStreak(),nx=30-(st%30);
- h+=`<div class="sband myth"><div class="pgrid">${ptile('myth',{lock:!c,tag:c?Math.round(c*100)+'%':null})}<div class="mtx"><b>✦ Mythical pack</b><span>5 cards, Uncommon or better</span>${c?`<span class="big">${Math.round(c*100)}% Mythical chance</span><span>+20% in ${nx} day${nx===1?'':'s'} of streak</span>`:`<span class="big">Unlocks at a 30-day habit streak</span><span>Best streak now: ${st} day${st===1?'':'s'}</span>`}</div></div></div>`;
+ h+=`<div class="sband myth"><div class="pgrid">${ptile('myth',{lock:!c,tag:c?Math.round(c*100)+'%':null})}<div class="mtx"><b>✦ Mythical pack</b><span>5 cards, Rare or better</span>${c?`<span class="big">${Math.round(c*100)}% Mythical chance</span><span>+20% in ${nx} day${nx===1?'':'s'} of streak</span>`:`<span class="big">Unlocks at a 30-day habit streak</span><span>Best streak now: ${st} day${st===1?'':'s'}</span>`}</div></div></div>`;
  return h}
 function pinfo(id){const P=PACKS[id],m=$('modal'),myth=id==='myth',lk=myth&&!mythChance();
  const sub=myth?(lk?'Unlocks at a 30-day habit streak':`${Math.round(mythChance()*100)}% chance of a Mythical inside`):P.desc[0];
- const pc=x=>(x*100).toFixed(x<.01?1:0)+'%';const odds=[`<b>Each card</b>`,...(myth?[`Uncommon ${pc(P.w[1])} · Rare ${pc(P.w[2])}`,`Mythical: ${Math.round(mythChance()*100)}% per pack (+20% per 30-day streak)`]:[`Common ${pc(P.w[0])} · Uncommon ${pc(P.w[1])} · Rare ${pc(P.w[2])}`]),
-  ...(P.g&&!myth?[`Guaranteed: at least one ${P.g==='rare'?'Rare':'Uncommon or better'}`]:[]),
-  ...(P.rd?[`Each extra Rare in the same pack: ${pc(P.w[2]*P.rd)}`]:[]),
+ const pc=x=>(x*100).toFixed(x<.01?1:0)+'%';const odds=[`<b>Each card</b>`,...(myth?[`Rare ${pc(P.w[1])} · Super Rare ${pc(P.w[2])}`,`Mythical: ${Math.round(mythChance()*100)}% per pack (+20% per 30-day streak)`]:[`Common ${pc(P.w[0])} · Rare ${pc(P.w[1])} · Super Rare ${pc(P.w[2])}`]),
+  ...(P.g&&!myth?[`Guaranteed: at least one ${P.g==='rare'?'Super Rare':'Rare or better'}`]:[]),
+  ...(P.rd?[`Each extra Super Rare in the same pack: ${pc(P.w[2]*P.rd)}`]:[]),
   `Shiny ${(SHINY*P.sh*100).toFixed(1)}% <small>(if you own the normal card)</small>`,`Legendary ${(LEGEND*P.lg*100).toFixed(1)}% <small>(final evolutions only, if you own the Shiny)</small>`,
   `Habit cards: only through Bond`];
  const can=!lk&&S.coins>=P.cost;
@@ -1327,7 +1327,7 @@ function rDex(){const seen=C.filter((c,i)=>anyOwn(i)).length,q=DEXQ.toLowerCase(
   const op=DEXOPEN===i;
   h+=`<button class="drow ${s?'':'unseen'} ${op?'open':''}" data-a="dexo" data-i="${i}" aria-expanded="${op}"><span class="dn">${pad(C[i].no)}</span><span class="dimg"><img src="art/${slug(c.n)}.jpg" alt="" style="object-position:center ${c.pos??45}%"></span><span class="dtx"><b>${s?esc(c.n):'???'}</b><span>${s?c.t.map(t=>`<i class="dty" style="background:${TYC[t]}">${t}</i>`).join(''):''}${s?` <small>${c.cat} Habitmon</small>`:''}</span></span>${anyOwn(i)?'<span class="got">✓</span>':''}</button>`;
   if(op&&s){const line=[];let a=i;while(a>0&&C[a].st)a--;let b=a;do{line.push(b);b++}while(b<C.length&&C[b].st);
-   h+=`<div class="dexp">${(()=>{const hl=c.fin&&own(i,'u'),lg=hl&&DEXLEG;return `<div class="dimg"><button class="dbig" data-a="dexbig" data-i="${i}" ${lg?'data-leg="1"':''} aria-label="Show ${lg?'Legendary ':''}${esc(c.n)} full size"><img src="art/${slug(c.n)}${lg?'-leg':''}.jpg" alt="${lg?'Legendary ':''}${esc(c.n)}">${lg?'<span class="lt">♛ Legendary</span>':''}</button>${hl?`<button class="dlt ${lg?'on':''}" data-a="dexleg" aria-label="${lg?'Show normal':'Show Legendary'}">♛</button>`:''}</div>`})()}<p>${esc(c.d)}</p><div class="r"><span>Height ${c.h} · Weight ${c.w} · HP ${c.hp}</span><span>${c.r[0].toUpperCase()+c.r.slice(1)}</span></div><div class="chain">${line.map((x,k)=>`${k?'<span>›</span>':''}<button class="cl ${x===i?'cur':''}" data-a="dexgo" data-i="${x}" aria-label="${anyOwn(x)||DEXALL?esc(C[x].n):'Unknown'}"><img src="art/${slug(C[x].n)}.jpg" alt="" class="${anyOwn(x)||DEXALL?'':'sil'}"><small>${anyOwn(x)||DEXALL?esc(C[x].n):'???'}</small></button>`).join('')}</div>${anyOwn(i)?`<button class="btn sm" data-a="view" data-i="${i}">See my card</button>`:''}</div>`}});
+   h+=`<div class="dexp">${(()=>{const hl=c.fin&&own(i,'u'),lg=hl&&DEXLEG;return `<div class="dimg"><button class="dbig" data-a="dexbig" data-i="${i}" ${lg?'data-leg="1"':''} aria-label="Show ${lg?'Legendary ':''}${esc(c.n)} full size"><img src="art/${slug(c.n)}${lg?'-leg':''}.jpg" alt="${lg?'Legendary ':''}${esc(c.n)}">${lg?'<span class="lt">♛ Legendary</span>':''}</button>${hl?`<button class="dlt ${lg?'on':''}" data-a="dexleg" aria-label="${lg?'Show normal':'Show Legendary'}">♛</button>`:''}</div>`})()}<p>${esc(c.d)}</p><div class="r"><span>Height ${c.h} · Weight ${c.w} · HP ${c.hp}</span><span>${RNAME[c.r]}</span></div><div class="chain">${line.map((x,k)=>`${k?'<span>›</span>':''}<button class="cl ${x===i?'cur':''}" data-a="dexgo" data-i="${x}" aria-label="${anyOwn(x)||DEXALL?esc(C[x].n):'Unknown'}"><img src="art/${slug(C[x].n)}.jpg" alt="" class="${anyOwn(x)||DEXALL?'':'sil'}"><small>${anyOwn(x)||DEXALL?esc(C[x].n):'???'}</small></button>`).join('')}</div>${anyOwn(i)?`<button class="btn sm" data-a="view" data-i="${i}">See my card</button>`:''}</div>`}});
  return h+'</div>'}
 
 /* ----- binder cosmetics ----- */
@@ -1479,13 +1479,13 @@ function view(i,v){const c=C[i],o=anyOwn(i);if(!v)v=o?dispV(i):'n';const n=own(i
  <div class="big"><div class="vflip ${n?'':'locked'}" id="vf">${cardV(i,n?v:'n')}${back(backKey(v,i),true)}</div></div>
  <div class="vnav"><button data-a="vgo" data-d="-1" aria-label="Previous card" ${DEXORD.indexOf(i)<=0?'disabled':''}>‹</button><span>${n?'Tap to flip · swipe for next':'Not collected yet · swipe for next'}</span><button data-a="vgo" data-d="1" aria-label="Next card" ${DEXORD.indexOf(i)>=DEXORD.length-1?'disabled':''}>›</button></div>
  ${n&&o&&dispV(i)!==v?`<button class="btn" data-a="disp" data-i="${i}" data-v="${v}">Show this version in my collection</button>`:n&&anyOwn(i)>own(i,v)||own(i,'s')||own(i,'u')?(n?'<p class="sub" style="text-align:center;margin:0">✓ This is the version shown in your collection</p>':''):''}
- <div class="info"><div class="r"><b>${o?esc(c.n):'???'} ${v!=='n'?'· '+VN[v]:''}</b><span>No. ${pad(C[i].no)} · ${c.r[0].toUpperCase()+c.r.slice(1)}</span></div>
+ <div class="info"><div class="r"><b>${o?esc(c.n):'???'} ${v!=='n'?'· '+VN[v]:''}</b><span>No. ${pad(C[i].no)} · ${RNAME[c.r]}</span></div>
  <div class="r"><span>Copies</span><b>${n}</b></div>
  ${n?`<div class="tiers">${TN.map((x,k)=>`<span class="${t>k?'':'off'}">${starSvg(k+1)}${x}<br>${TIERS[k]} dupe${TIERS[k]>1?'s':''}</span>`).join('')}</div><div class="r"><span>${next?`${next-dup} more duplicate${next-dup>1?'s':''} to ${TN[TIERS.indexOf(next)]}`:'Max tier! Extra copies are spare to trade in'}</span></div>`:''}
  ${n>1?`<div class="trade"><b>Trade in duplicates</b><span class="sub" style="margin:0">${shv(i,v)} shard${shv(i,v)>1?'s':''} each. Trading lowers your star tier.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm t" data-a="trade" data-i="${i}" data-v="${v}" data-n="1">Trade 1 (+${shv(i,v)})</button>${n>2?`<button class="btn sm q" data-a="trade" data-i="${i}" data-v="${v}" data-n="${n-1}">Trade all ${n-1} spares (+${shv(i,v)*(n-1)})</button>`:''}</div></div>`:''}${S.bond[i+v]?`<div class="r"><span>Bond on this card</span><b>${S.bond[i+v]} (${(bondChance(i+v)*100).toFixed(2)}% per slot)</b></div>`:''}
  ${canUp?`<div class="r"><span>Upgrade to Shiny (you have ${S.shards})</span><b><span class="shard"></span> ${UPG[c.r]}</b></div><button class="btn t" data-a="upshiny" data-i="${i}" ${S.shards>=UPG[c.r]?'':'disabled'}>✦ Upgrade to Shiny</button>`:''}
  </div></div>`}
-function shardInfo(){const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';const a=spares('all'),x=spares('max');m.innerHTML=`<div class="report"><h3 style="margin-top:0"><span class="shard"></span> Shards</h3><p>You get shards by <b>trading in</b> duplicate cards. It's up to you: keep copies to climb star tiers, or trade them in.</p><ul><li>Per copy: Common 1, Uncommon 2, Rare 5, Mythical 10</li><li>Shiny ×3, Legendary ×6</li><li>You always keep at least one of every card</li></ul><p>Spend shards to customise your collection, or to upgrade a card you own to its Shiny (Common ${UPG.common}, Uncommon ${UPG.uncommon}, Rare ${UPG.rare}, Mythical ${UPG.mythical}). Habit cards can only go Shiny through Bond.</p><p>To trade in, open a card you have spares of (use the <b>Spares</b> filter in your Collection).</p><button class="btn q" data-a="closeModal">Close</button></div>`}
+function shardInfo(){const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';const a=spares('all'),x=spares('max');m.innerHTML=`<div class="report"><h3 style="margin-top:0"><span class="shard"></span> Shards</h3><p>You get shards by <b>trading in</b> duplicate cards. It's up to you: keep copies to climb star tiers, or trade them in.</p><ul><li>Per copy: Common 1, Rare 2, Super Rare 5, Mythical 10</li><li>Shiny ×3, Legendary ×6</li><li>You always keep at least one of every card</li></ul><p>Spend shards to customise your collection, or to upgrade a card you own to its Shiny (Common ${UPG.common}, Rare ${UPG.uncommon}, Super Rare ${UPG.rare}, Mythical ${UPG.mythical}). Habit cards can only go Shiny through Bond.</p><p>To trade in, open a card you have spares of (use the <b>Spares</b> filter in your Collection).</p><button class="btn q" data-a="closeModal">Close</button></div>`}
 function report(title,L){const m=$('modal');m.classList.remove('hide');m.innerHTML=`<div class="report"><h3 style="margin-top:0">${title}</h3><ul>${L.map(l=>`<li>${l}</li>`).join('')}</ul><button class="btn" data-a="closeModal">Nice</button></div>`}
 let ASKFN=null;
 function ask(msg,yes,fn,danger){ASKFN=fn;const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';m.innerHTML=`<div class="report"><p style="margin-top:0;font-size:17px">${esc(msg)}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ${danger?'q':''}" data-a="askyes" ${danger?'style="background:#e0534f;color:#fff;border-color:#5a1414"':''}>${esc(yes)}</button><button class="btn q" data-a="closeModal">Cancel</button></div></div>`}
