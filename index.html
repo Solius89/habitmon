@@ -787,6 +787,18 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .wbk{display:inline-flex;gap:4px;flex-wrap:nowrap}
 .wbk i{font-style:normal;font-size:11px;font-weight:600;padding:0 6px;border-radius:999px;border:1px solid #ffffff22;color:#ffffff55;white-space:nowrap}
 .wbk i.on{color:#ff8fbf;border-color:#ff8fbf66;background:#ff8fbf14}
+/* card borders */
+.fr{position:relative;padding:8% 9.5%;border-radius:5%/3.6%}
+.fr::after{content:"";position:absolute;inset:0;background:var(--fu) center/100% 100% no-repeat;pointer-events:none;z-index:8;filter:drop-shadow(0 2px 3px #0008)}
+.fr>.card{box-shadow:none}
+.frow{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.fopts{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.fopt{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto;width:58px;padding:5px 2px;border-radius:10px;border:2px solid transparent}
+.fopt.on{border-color:var(--sal);background:#ffffff12}
+.fsw{width:40px;height:56px;border-radius:5px;background:#ffffff12 center/100% 100% no-repeat}
+.fsw.none{display:grid;place-items:center;color:var(--mute);border:1px dashed #ffffff40;background:none}
+.fopt small{font-size:10.5px;color:var(--mute);display:flex;align-items:center;gap:2px;white-space:nowrap}
+.fopt small .shard{width:8px;height:11px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1111,9 +1123,13 @@ function tierOf(cnt){const d=cnt-1;let t=0;TIERS.forEach((x,i)=>{if(d>=x)t=i+1})
 function starSvg(t,sz){if(!t)return'';const col=['','#cd7f32','#dfe5ec','#ffd24a','#bdf1ff'][t];return `<svg viewBox="0 0 24 24" ${sz?`width="${sz}" height="${sz}"`:''}><path d="M12 1.5 14.9 8.6 22.5 9.2 16.7 14.1 18.5 21.6 12 17.6 5.5 21.6 7.3 14.1 1.5 9.2 9.1 8.6z" fill="${t===5?'url(#prism)':col}" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/></svg>`}
 
 /* ----- card variants ----- */
+const FRAMES=[{id:'chrome',name:'Chrome',cost:100},{id:'wood',name:'Storybook',cost:120},{id:'vines',name:'Vines',cost:150},{id:'neon',name:'Neon',cost:200},{id:'starry',name:'Starry Night',cost:250},{id:'ice',name:'Ice',cost:300},{id:'lava',name:'Lava',cost:300},{id:'bone',name:'Bone Runes',cost:400},{id:'holo',name:'Holo Foil',cost:600},{id:'gold',name:'Gold Filigree',cost:800}];
+const hasFrame=id=>(S.frames||[]).includes(id);
+function frameRow(i){const cur=(S.frm||{})[i]||'';return `<div class="frow"><b>Border</b><div class="fopts"><button class="fopt ${cur?'':'on'}" data-a="frm" data-i="${i}" data-f=""><span class="fsw none">✕</span><small>None</small></button>${FRAMES.map(f=>{const o=hasFrame(f.id);return `<button class="fopt ${cur===f.id?'on':''}" data-a="frm" data-i="${i}" data-f="${f.id}" aria-label="${f.name} border"><span class="fsw" style="background-image:url(art/frames/${f.id}.png)"></span><small>${o?f.name:`<span class="shard"></span>${f.cost}`}</small></button>`}).join('')}</div></div>`}
 function cardV(i,v,mini){const c=C[i];let h=card(c,i,mini);
  if(v==='s')h=h.replace('class="card ','class="card shiny ');
  if(v==='u'){h=h.replace('class="card ','class="card super ').split(`art/${slug(c.n)}.jpg`).join(`art/${slug(c.n)}-leg.jpg`).replace(`object-position:center ${c.pos??45}%`,`object-position:center ${c.lpos??45}%`)}
+ const fr=S.frm&&S.frm[i];if(fr&&FRAMES.find(f=>f.id===fr)&&anyOwn(i))h=`<div class="fr" style="--fu:url(art/frames/${fr}.png)">${h}</div>`;
  return h}
 const backKey=(v,i)=>i!=null&&C[i].myth&&v==='n'?'myth':v==='s'?'shn':v==='u'?'leg':'std';
 
@@ -1385,7 +1401,7 @@ function turn(d){const nb=BP+d;if(turning||nb<0||nb>=pages())return;turning=true
  else{f.animate([{transform:'rotateY(-180deg)'},{transform:'rotateY(0deg)'}],{duration:dur,easing:ease}).onfinish=()=>{el.innerHTML=newH;BP=nb;f.remove();done()};
   f.querySelector('.shade').animate([{opacity:.55},{opacity:.55,offset:.5},{opacity:0}],{duration:dur,easing:'ease-out',fill:'forwards'});
   el.animate([{filter:'brightness(1)'},{filter:'brightness(.55)'}],{duration:dur,easing:ease})}}
-let COLF='all',FROMCOL=false,VIEWI=null;
+let COLF='all',FROMCOL=false,VIEWI=null,VIEWV=null;
 const shv=(i,v)=>SHV[C[i].r]*VM[v];
 function tradeIn(i,v,n){const have=own(i,v);n=Math.min(n,have-1);if(n<=0)return 0;S.owned[i+v]=have-n;const g=n*shv(i,v);S.shards+=g;return g}
 function spares(mode){let cp=0,sh=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{const n=own(i,v);const x=mode==='max'?Math.max(0,n-16):Math.max(0,n-1);cp+=x;sh+=x*shv(i,v)}));return{cp,sh}}
@@ -1475,10 +1491,11 @@ function rSettings(){let h=`<h2>Settings</h2><h3>Habits</h3>`;
 function view(i,v){const c=C[i],o=anyOwn(i);if(!v)v=o?dispV(i):'n';const n=own(i,v),t=tierOf(n),dup=Math.max(0,n-1),next=TIERS.find(x=>x>dup);
  const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';
  const canUp=v==='s'&&!own(i,'s')&&own(i,'n')>0&&!LINEOF[i];const vs=['n','s'].concat(c.fin&&!c.noleg?['u']:[]);
- VIEWI=i;m.innerHTML=`<div class="box vbox"><button class="xbtn" data-a="closeModal" aria-label="Close">✕</button><div class="vt" role="group" aria-label="Version">${vs.map(x=>`<button data-a="vv" data-i="${i}" data-v="${x}" class="${x===v?'on':''}" aria-pressed="${x===v}">${VN[x]}${x==='s'?' ✦':x==='u'?' ♛':''}<br><small>${own(i,x)?'×'+own(i,x):'not yet'}</small></button>`).join('')}</div>
+ VIEWI=i;VIEWV=v;m.innerHTML=`<div class="box vbox"><button class="xbtn" data-a="closeModal" aria-label="Close">✕</button><div class="vt" role="group" aria-label="Version">${vs.map(x=>`<button data-a="vv" data-i="${i}" data-v="${x}" class="${x===v?'on':''}" aria-pressed="${x===v}">${VN[x]}${x==='s'?' ✦':x==='u'?' ♛':''}<br><small>${own(i,x)?'×'+own(i,x):'not yet'}</small></button>`).join('')}</div>
  <div class="big"><div class="vflip ${n?'':'locked'}" id="vf">${cardV(i,n?v:'n')}${back(backKey(v,i),true)}</div></div>
  <div class="vnav"><button data-a="vgo" data-d="-1" aria-label="Previous card" ${DEXORD.indexOf(i)<=0?'disabled':''}>‹</button><span>${n?'Tap to flip · swipe for next':'Not collected yet · swipe for next'}</span><button data-a="vgo" data-d="1" aria-label="Next card" ${DEXORD.indexOf(i)>=DEXORD.length-1?'disabled':''}>›</button></div>
  ${n&&o&&dispV(i)!==v?`<button class="btn" data-a="disp" data-i="${i}" data-v="${v}">Show this version in my collection</button>`:n&&anyOwn(i)>own(i,v)||own(i,'s')||own(i,'u')?(n?'<p class="sub" style="text-align:center;margin:0">✓ This is the version shown in your collection</p>':''):''}
+ ${n?frameRow(i):''}
  <div class="info"><div class="r"><b>${o?esc(c.n):'???'} ${v!=='n'?'· '+VN[v]:''}</b><span>No. ${pad(C[i].no)} · ${c.r[0].toUpperCase()+c.r.slice(1)}</span></div>
  <div class="r"><span>Copies</span><b>${n}</b></div>
  ${n?`<div class="tiers">${TN.map((x,k)=>`<span class="${t>k?'':'off'}">${starSvg(k+1)}${x}<br>${TIERS[k]} dupe${TIERS[k]>1?'s':''}</span>`).join('')}</div><div class="r"><span>${next?`${next-dup} more duplicate${next-dup>1?'s':''} to ${TN[TIERS.indexOf(next)]}`:'Max tier! Extra copies are spare to trade in'}</span></div>`:''}
@@ -1526,6 +1543,9 @@ document.addEventListener('click',e=>{
  if(a==='vv'){view(+b.dataset.i,b.dataset.v);return}
  if(a==='disp'){S.disp[+b.dataset.i]=b.dataset.v;save();view(+b.dataset.i,b.dataset.v);render();toast('Collection updated');return}
  if(a==='coll'){collection();return}
+ if(a==='frm'){const i=+b.dataset.i,f=b.dataset.f;if(!S.frm)S.frm={};const set=()=>{if(f)S.frm[i]=f;else delete S.frm[i];save();render();view(i,VIEWV||undefined)};
+  if(!f||hasFrame(f)){set();return}const F=FRAMES.find(x=>x.id===f);if(S.shards<F.cost){toast(`Needs ${F.cost} shards`);return}
+  ask(`Buy the ${F.name} border for ${F.cost} shards? You can then use it on any card.`,'Buy',()=>{S.shards-=F.cost;S.frames=(S.frames||[]).concat(f);set();toast(`${F.name} border unlocked`)});return}
  if(a==='bf'){BF=b.dataset.f;render();return}
  if(a==='bcol'){BCOL=BCOL===4?3:4;try{localStorage.setItem('hm-bcol',BCOL)}catch(e){}render();return}
  if(a==='trade'){const i=+b.dataset.i,v=b.dataset.v,n=+b.dataset.n,t0=tierOf(own(i,v)),t1=tierOf(own(i,v)-n);const go=()=>{const g=tradeIn(i,v,n);save();render();view(i,v);toast(`+${g} shards`)};if(t1<t0){ask(`Trade in ${n} ${C[i].n} for ${n*shv(i,v)} shards? Its star will drop to ${t1?TN[t1-1]:'none'}.`,'Trade',go);return}go();return}
