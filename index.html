@@ -1038,7 +1038,7 @@ const ZZ=(()=>{const n=16,d=2.4,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).to
 const ZT=(()=>{const n=16,d=22,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${k%2?100-d:100}%`);return `polygon(${p.join(',')})`})();
 const PKPOOL={basic:c=>!c.st&&!c.myth&&!c.fin,prem:c=>c.st&&!c.fin,elite:c=>c.fin&&!c.myth,myth:c=>c.myth&&!c.secret};
 function packArt(id){if(id==='basic'){const st=['Turtillery','Magmursa','Octopocalypse'];return st[Math.floor(pd(today()).getTime()/864e5)%3]}const f=PKPOOL[id];if(!f)return PACKS[id].art;const pool=C.filter((c,i)=>f(c)&&!LINEOF[i]);if(!pool.length)return PACKS[id].art;const d=Math.floor(pd(today()).getTime()/864e5),k=Object.keys(PKPOOL).indexOf(id);let x=(d*2654435761+k*97)>>>0;x^=x>>>13;x=Math.imul(x,1274126177)>>>0;return pool[x%pool.length].n}
-function packHTML(id){const P=PACKS[id];return `<div class="pkw" style="--c1:${P.c1};--c2:${P.c2};--cr:${P.cr}"><div class="pk" style="clip-path:${ZZ}"><div class="cr b"></div><div class="tex"></div><img class="lg" src="art/logo-standard.png" alt=""><div class="win"><img src="art/${slug(packArt(id))}.jpg" alt=""></div><div class="lab">${P.name.toUpperCase()}<small>${P.n} HABITMON CARDS</small></div><div class="shn"></div></div><div class="tear" style="clip-path:${ZT}"></div></div>`}
+function packHTML(id){const P=PACKS[id];return `<div class="pkw" style="--c1:${P.c1};--c2:${P.c2};--cr:${P.cr}"><div class="pk" style="clip-path:${ZZ}"><div class="cr b"></div><div class="tex"></div><img class="lg" src="art/logo-standard.png" alt=""><div class="win"><img src="art/${slug(packArt(id))}.jpg" alt=""></div><div class="lab">${P.name.toUpperCase()}<small>${P.n} HABITMON CARD${P.n>1?'S':''}</small></div><div class="shn"></div></div><div class="tear" style="clip-path:${ZT}"></div></div>`}
 const RAR=['common','uncommon','rare'];
 const TIERS=[1,3,6,10,15],TN=['Bronze','Silver','Gold','Platinum','Prismatic'];
 const SHV={common:1,uncommon:2,rare:5,mythical:10},VM={n:1,s:3,u:6};
@@ -1287,9 +1287,8 @@ function rPacks(){let h=`
  h+=`<div class="sband"><div class="sbt"><b>Card packs</b></div><div class="pgrid">`;
  ['basic','prem','elite'].forEach(id=>h+=ptile(id));
  h+=`</div></div>`;
- {const left=C.filter((c,i)=>!anyOwn(i)&&!LINEOF[i]&&!c.myth).length;h+=`<div class="sband shardb"><div class="pgrid">${ptile('shard')}<div class="mtx"><b><span class="shard"></span> Shard pack</b><span>1 card you don't own yet</span><span class="big">Guaranteed new</span><span>${left} cards left it can give · you have ${S.shards} shards</span></div></div></div>`}
- const c=mythChance(),st=bestStreak(),nx=30-(st%30);
- h+=`<div class="sband myth"><div class="pgrid">${ptile('myth',{lock:!c,tag:c?Math.round(c*100)+'%':null})}<div class="mtx"><b>✦ Mythical pack</b><span>5 cards, Rare or better</span>${c?`<span class="big">${Math.round(c*100)}% Mythical chance</span><span>+20% in ${nx} day${nx===1?'':'s'} of streak</span>`:`<span class="big">Unlocks at a 30-day habit streak</span><span>Best streak now: ${st} day${st===1?'':'s'}</span>`}</div></div></div>`;
+ const c=mythChance();
+ h+=`<div class="sband"><div class="sbt"><b>Special packs</b></div><div class="pgrid">${ptile('shard',{tag:'NEW'})}${ptile('myth',{lock:!c,tag:c?Math.round(c*100)+'%':null})}</div></div>`;
  return h}
 function pinfo(id){const P=PACKS[id],m=$('modal'),myth=id==='myth',lk=myth&&!mythChance(),sh=P.cur==='shards',bal=sh?S.shards:S.coins;
  const sub=myth?(lk?'Unlocks at a 30-day habit streak':`${Math.round(mythChance()*100)}% chance of a Mythical inside`):P.desc[0];
