@@ -994,10 +994,10 @@ const LINES=[
  {id:'read',habit:'read',name:'Pagemite line',cards:['Pagemite','Folimoth','Tomesage']}];
 const DEFH=()=>[
  {id:'meds',name:'Take medication',ic:'💊',type:'daily',coins:15,on:true},
- {id:'water',name:'Drank enough water',ic:'💧',type:'daily',coins:5,on:true},
+ {id:'water',name:'Drank enough water',ic:'💧',type:'daily',coins:5,opt:true,on:true},
  {id:'floss',name:'Floss',ic:'🦷',type:'daily',coins:10,on:true},
- {id:'walk',name:'Walk Beau / get outside',ic:'🐕',type:'daily',coins:15,on:true},
- {id:'bed',name:'In bed on time',ic:'🌙',type:'daily',coins:10,on:true},
+ {id:'walk',name:'Walk Beau',ic:'🐕',type:'daily',coins:15,opt:true,on:true},
+ {id:'bed',name:'In bed by 10pm',ic:'🌙',type:'daily',coins:10,opt:true,on:true},
  {id:'nails',name:'No nail biting',ic:'✋',type:'avoid',coins:20,pen:30,on:true},
  {id:'bins',name:'Take the bins out',ic:'🗑️',type:'dayof',dow:2,coins:25,on:true},
  {id:'gym',name:'Gym',ic:'🏋️',type:'weekly',target:3,coins:30,bonus:100,on:true},
@@ -1024,12 +1024,13 @@ const hi=(h,sz)=>HICON.includes(h.id)?`<img class="hi" src="art/hab-${h.id}.png"
 
 /* ----- state ----- */
 const KEY='habitmon-v1';
-const fresh=()=>({v:1,resetV:1,cidx:2,coins:100,shards:0,habits:DEFH(),log:{},chores:[],lastDay:null,owned:{},bond:{},bank:{},disp:{},cos:{owned:[]},treat:null,packs:0,bev:[],cfg:{chorePen:10,choreCoins:10,missPen:5,missBond:1,biteBond:2},savedAt:0,started:now()});
+const fresh=()=>({v:1,resetV:1,optV1:true,cidx:2,coins:100,shards:0,habits:DEFH(),log:{},chores:[],lastDay:null,owned:{},bond:{},bank:{},disp:{},cos:{owned:[]},treat:null,packs:0,bev:[],cfg:{chorePen:10,choreCoins:10,missPen:5,missBond:1,biteBond:2},savedAt:0,started:now()});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=fresh();
 const loadedAt=S.savedAt||0;
 function remapCards(s){const rm=k=>{const m=/^(\d+)(.*)$/.exec(k);if(!m)return k;const i=+m[1];if(i>=109&&i<=111)return null;return (i>111?i-3:i)+m[2]};['owned','bond','disp'].forEach(o=>{if(!s[o])return;const n={};for(const k in s[o]){const nk=rm(k);if(nk!==null)n[nk]=s[o][k]}s[o]=n})}
-function migrate(s){if(s.resetV!==1){const f=fresh();f.lastDay=today();f.savedAt=now();return f}if(s.cidx===undefined){remapCards(s);s.cidx=2}if(s.habits){const w=s.habits.find(h=>h.id==='water');if(w&&w.type==='count'){w.type='daily';w.coins=5;w.name='Drank enough water';delete w.target}}const f=fresh();for(const k in f)if(s[k]===undefined)s[k]=f[k];s.cfg=Object.assign({chorePen:10,choreCoins:10,missPen:5,missBond:1,biteBond:2},s.cfg);DEFH().forEach(h=>{if(!s.habits.find(x=>x.id===h.id))s.habits.push(h)});return s}
+function migrate(s){if(s.resetV!==1){const f=fresh();f.lastDay=today();f.savedAt=now();return f}
+ if(!s.optV1&&s.habits){const nm={walk:'Walk Beau',bed:'In bed by 10pm'};['walk','water','bed'].forEach(id=>{const h=s.habits.find(x=>x.id===id);if(h){h.opt=true;if(nm[id])h.name=nm[id]}});s.coins=(s.coins||0)+15;s.optV1=true}if(s.cidx===undefined){remapCards(s);s.cidx=2}if(s.habits){const w=s.habits.find(h=>h.id==='water');if(w&&w.type==='count'){w.type='daily';w.coins=5;w.name='Drank enough water';delete w.target}}const f=fresh();for(const k in f)if(s[k]===undefined)s[k]=f[k];s.cfg=Object.assign({chorePen:10,choreCoins:10,missPen:5,missBond:1,biteBond:2},s.cfg);DEFH().forEach(h=>{if(!s.habits.find(x=>x.id===h.id))s.habits.push(h)});return s}
 S=migrate(S);
 let cloud=null,cBusy=false,cDirty=false,cT;
 function localSave(){S.savedAt=now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
