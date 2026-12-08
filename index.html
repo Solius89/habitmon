@@ -1154,10 +1154,14 @@ function processDay(k,L){if(S.injured)D(k).inj=true;if(S.holiday)D(k).hol=true;c
   if(!w.target)L.push('Gym week excused');
   else if(w.c>=w.target&&!(d&&d.gymPaid)){S.coins+=g.bonus;L.push(`Gym target hit (${w.c}/${w.target}): +${g.bonus} coin bonus 🏋️`)}
   else if(w.c<w.target){const lb=S.cfg.missBond?loseBond('gym',S.cfg.missBond*(w.target-w.c)):0;L.push(`Gym: ${w.c}/${w.target} last week${lb?`, −${lb} Bond from the Broey line`:''}. Fresh week`)}}}
+const MS={day:[[7,50,'week'],[30,200,'month']],week:[[4,200,'month']]};
+function milestones(L,settling){if(!S.ms)S.ms={};let got=0;S.habits.filter(h=>h.on).forEach(h=>{let s;try{s=streak(h)}catch(e){return}const rules=MS[s.unit];if(!rules)return;const m=S.ms[h.id]||(S.ms[h.id]={});
+ rules.forEach(([n,c,nm])=>{const now=Math.floor(s.cur/n),was=m[nm]||0;if(now<was){if(settling)m[nm]=now;return}if(now>was){const pay=(now-was)*c;S.coins+=pay;got+=pay;m[nm]=now;const msg=`🔥 ${s.cur}-${s.unit} ${h.name} streak: +${pay} coins`;if(L)L.push(msg);else toast(msg)}})});
+ if(got&&!L)popCoins(got);return got}
 function settle(L){const t=today();if(!S.lastDay){S.lastDay=t;return}let n=0;
  while(S.lastDay<t&&n<120){processDay(S.lastDay,L);S.lastDay=addD(S.lastDay,1);n++}if(S.lastDay<t)S.lastDay=t;
  S.chores=S.chores.filter(c=>c.day>=t);const cut=addD(t,-400);for(const k in S.log)if(k<cut)delete S.log[k]}
-function settleAndReport(){const L=[];settle(L);save();if(L.length)report('While you were away',L)}
+function settleAndReport(){const L=[];settle(L);milestones(L,true);save();if(L.length)report('While you were away',L)}
 
 /* ----- habit actions ----- */
 function act(a,el){const k=(a==='gym'&&el.dataset.k&&el.dataset.k<=today())?el.dataset.k:today(),d=D(k),id=el.dataset.id,h=id&&H(id);
@@ -1177,7 +1181,7 @@ function act(a,el){const k=(a==='gym'&&el.dataset.k&&el.dataset.k<=today())?el.d
  else if(a==='delchore'){const c=S.chores.find(x=>x.id===id);if(c.done)earn(-(c.coins||S.cfg.choreCoins));S.chores=S.chores.filter(x=>x.id!==id)}
  else if(a==='addchore'){const v=$('choreIn').value.trim();if(!v)return;const cv=Math.max(5,Math.min(500,parseInt($('choreVal').value)||S.cfg.choreCoins));S.chores.push({id:'c'+now().toString(36),name:v.slice(0,60),day:k,done:false,coins:cv});$('choreIn').value=''}
  else if(a==='treat'){if(S.treat===k||!allDaily(k))return;S.treat=k;save();openPack('basic',true);return}
- save();render()}
+ milestones(null,false);save();render()}
 
 /* ----- pulls ----- */
 function baseChance(i,v){return 0}
