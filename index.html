@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>/* ---------- the card ---------- */
@@ -1039,11 +1038,11 @@ const DEFH=()=>[
  {id:'weigh',name:'Weigh-in',ic:'⚖️',type:'weigh',coins:40,on:true},
  {id:'read',name:'Read',ic:'📖',type:'daily',coins:10,opt:true,on:true}];
 const PACKS={
- basic:{name:'Basic',cost:100,n:3,rd:.15,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#43a3a6',c2:'#143f52',cr:'#eef1f4',art:'Cindercub',desc:['3 cards','About a day of habits']},
- prem:{name:'Premium',cost:700,n:5,rd:.35,w:[.6,.32,.08],sh:2,lg:2,g:'uncommon',c1:'#f7ac90',c2:'#a83f5a',cr:'#eef1f4',art:'Octopulse',desc:['5 cards, at least one Rare or better','Double Shiny and Legendary chance','About a week of habits']},
+ basic:{name:'Basic',cost:100,n:4,rd:.15,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#43a3a6',c2:'#143f52',cr:'#eef1f4',art:'Cindercub',desc:['4 cards','About a day of habits']},
+ prem:{name:'Premium',cost:700,n:6,rd:.35,w:[.6,.32,.08],sh:2,lg:2,g:'uncommon',c1:'#f7ac90',c2:'#a83f5a',cr:'#eef1f4',art:'Octopulse',desc:['6 cards, at least one Rare or better','Double Shiny and Legendary chance','About a week of habits']},
  myth:{name:'Mythical',cost:4000,n:5,w:[0,.65,.35],sh:2,lg:2,g:'rare',c1:'#ff8fc8',c2:'#5a0d36',cr:'#eef1f4',art:'Ghowl',desc:[]},
- shard:{name:'Shard',cost:250,cur:'shards',n:1,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#5fd3e6',c2:'#14405a',cr:'#eef1f4',art:'Quiksilva',desc:['1 card you don\'t own yet, guaranteed','Bought with shards']},
- elite:{name:'Elite',cost:3000,n:5,rd:.6,w:[.45,.4,.15],sh:3,lg:3,g:'rare',c1:'#7a6fe0',c2:'#1c1a52',cr:'#eef1f4',art:'Dreadstag',desc:['5 cards, at least one Super Rare','Triple Shiny and Legendary chance','About a month of habits']}};
+ shard:{name:'Shard',cost:150,cur:'shards',n:1,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#5fd3e6',c2:'#14405a',cr:'#eef1f4',art:'Quiksilva',desc:['1 card you don\'t own yet, guaranteed','Bought with shards']},
+ elite:{name:'Elite',cost:3000,n:6,rd:.6,w:[.45,.4,.15],sh:3,lg:3,g:'rare',c1:'#7a6fe0',c2:'#1c1a52',cr:'#eef1f4',art:'Dreadstag',desc:['6 cards, at least one Super Rare','Triple Shiny and Legendary chance','About a month of habits']}};
 const ZZ=(()=>{const n=16,d=2.4,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${(100-(k%2?d:0)).toFixed(2)}%`);return `polygon(${p.join(',')})`})();
 const ZT=(()=>{const n=16,d=22,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${k%2?100-d:100}%`);return `polygon(${p.join(',')})`})();
 const PKPOOL={basic:c=>!c.st&&!c.myth&&!c.fin,prem:c=>c.st&&!c.fin,elite:c=>c.fin&&!c.myth,myth:c=>c.myth&&!c.secret};
@@ -1641,5 +1640,5 @@ settleAndReport();render();initCloud();
 Promise.race([Promise.all([preload(f=>{const b=$('ldbar');if(b)b.style.width=Math.round(f*100)+'%'}),document.fonts?document.fonts.ready:Promise.resolve()]),new Promise(r=>setTimeout(r,6000))]).then(()=>{$('splash').classList.remove('loading')});
 
 }</script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
