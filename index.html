@@ -799,8 +799,6 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .msb{width:72px;height:5px;border-radius:3px;background:#ffffff1c;margin-top:4px;overflow:hidden}.msb i{display:block;height:100%;background:#ffb36b}
 .msn{font-size:11px;color:#ffb36b}
 
-.pity{display:flex;align-items:center;gap:8px;margin:2px 6px 4px;font-size:12px;color:#ffffffa8}.pity b{color:var(--gold)}
-.pity .pbar{flex:0 0 64px;height:5px;border-radius:3px;background:#ffffff1c;overflow:hidden}.pity .pbar i{display:block;height:100%;background:linear-gradient(90deg,#c08cff,#f5c95a);border-radius:3px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1315,7 +1313,7 @@ function rPacks(){let h=`
  if(SHOPTAB==='cos'){return h+cosShop()}
  h+=`<div class="sband"><div class="sbt"><b>Card packs</b></div><div class="pgrid">`;
  ['basic','prem','elite'].forEach(id=>h+=ptile(id));
- {const pc=Math.min(S.pity||0,PITY-1),left=PITY-pc;h+=`</div><div class="pity"><div class="pbar"><i style="width:${pc/(PITY-1)*100}%"></i></div><span>${left===1?'<b>Next pack</b> has a Super Rare':`Super Rare guaranteed within <b>${left}</b> packs`}</span></div></div>`}
+ h+=`</div></div>`;
  const c=mythChance();
  h+=`<div class="sband"><div class="sbt"><b>Special packs</b></div><div class="pgrid">${ptile('shard')}${ptile('myth',{lock:!c,tag:c?Math.round(c*100)+'%':null})}</div></div>`;
  return h}
