@@ -270,7 +270,8 @@ input[type=text]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;border
 .badge.new{background:var(--gold);color:#3a2600}
 .badge.dup{background:#ffffff;color:var(--navy)}
 .badge.bnd{background:#ff8fbf;color:#4a0c25}
-.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(94vw,520px)}
+.summary{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;width:min(94vw,520px);margin:0 auto}
+.summary .cellw{flex:0 0 calc((100% - 32px)/5)}.summary.n4 .cellw{flex-basis:calc((100% - 24px)/4)}.summary.n6 .cellw{flex-basis:calc((100% - 16px)/3);max-width:150px}.summary.n1 .cellw{flex-basis:44%}
 .summary .cellw{position:relative}
 .summary .tag{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font:700 11px Fredoka,Rubik,sans-serif;padding:2px 7px;border-radius:10px;white-space:nowrap}
 /* binder */
@@ -774,7 +775,7 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .colgrid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .colgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
 @media(min-width:620px){.colgrid.c4{grid-template-columns:repeat(6,minmax(0,1fr))}.colgrid.c3{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.colgrid .cell .cm{display:flex;align-items:center;gap:2px;margin-top:3px;font:700 11px Fredoka;color:#fff;min-height:16px}
+.colgrid .cell .cm{display:flex;align-items:center;gap:2px;margin-top:3px;font:600 11px Fredoka,Rubik,sans-serif;color:#fff;min-height:16px}
 .colgrid.c4 .cell .cm svg{width:13px;height:13px}
 .cell.empty{aspect-ratio:63/88;border-radius:7%;border:2px dashed #ffffff2e;background:#00000026;display:grid;place-items:center;margin-bottom:19px}
 .cell.empty span{font:700 13px Fredoka,Rubik,sans-serif;color:#ffffff59}
@@ -801,6 +802,8 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 
 
 .tradeall{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:2px 0 10px}
+
+.tradeall small{opacity:.8;font-size:11px;margin-left:2px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1222,8 +1225,6 @@ function pullOne(P,minR,nR){
  let v='n';if(C[i].fin&&!C[i].noleg&&own(i,'s')&&Math.random()<LEGEND*P.lg)v='u';else if(own(i,'n')&&Math.random()<SHINY*P.sh)v='s';
  return{i,v}}
 function grant(p){const key=p.i+p.v,before=S.owned[key]||0;if(!S.recent)S.recent=[];S.recent.unshift({i:p.i,v:p.v});if(S.recent.length>30)S.recent.length=30;S.owned[key]=before+1;p.cnt=before+1;p.isNew=!before;
- if(before){const t0=tierOf(before),t1=tierOf(before+1);p.tierUp=t1>t0?t1:0;
-  }
  return p}
 let OPEN=null;
 function newPull(){const P=PACKS.shard,ok=i=>!anyOwn(i)&&!LINEOF[i]&&!C[i].myth&&!C[i].noart;
@@ -1239,13 +1240,14 @@ function openPack(id,free){const P=PACKS[id];
  const pit=PITY_P.includes(id),force=pit&&(S.pity||0)>=PITY-1;
  const res=[];for(let k=0;k<P.n;k++){const minR=(id==='myth')?'uncommon':(force&&k===P.n-1&&!res.some(x=>C[x.i].r==='rare'))?'rare':(k===P.n-1&&P.g&&!res.some(x=>RAR.indexOf(C[x.i].r)>=RAR.indexOf(P.g)))?P.g:null;res.push(grant(pullOne(P,minR,res.filter(x=>C[x.i].r==='rare').length)))}
  if(pit)S.pity=res.some(x=>C[x.i].r==='rare')?0:(S.pity||0)+1;
- res.sort((a,b)=>score(a)-score(b));S.packs++;save();
+ {const fl={};res.forEach(x=>(fl[x.i+x.v]=fl[x.i+x.v]||[]).push([x.isNew,x.cnt]));res.sort((a,b)=>score(a)-score(b));const k2={};res.forEach(x=>{const q=fl[x.i+x.v],j=k2[x.i+x.v]=(k2[x.i+x.v]||0);x.isNew=q[j][0];x.cnt=q[j][1];k2[x.i+x.v]++})}
+ S.packs++;save();
  OPEN={id,res,k:-1,flipped:false};showOpen()}
 const score=p=>RAR.indexOf(C[p.i].r)+(p.v==='s'?5:p.v==='u'?10:0)+(p.isNew?.5:0);
 const free=id=>PACKS[id].name+' pack';
 function showOpen(){const o=$('open');o.classList.remove('hide');document.body.style.overflow='hidden';const {res,k}=OPEN;
  if(k<0){o.innerHTML=`<div class="count">${free(OPEN.id)}</div><div class="stage2 pkstage" id="pks">${packHTML(OPEN.id)}</div><div class="tip">Swipe across the top to tear it open</div>`;tearDrag();return}
- if(k>=res.length){o.innerHTML=`<h2>${PACKS[OPEN.id].name} pack</h2><div class="summary">${res.map((p,j)=>`<div class="cellw" style="animation-delay:${j*70}ms">${cardV(p.i,p.v,true)}<span class="tag badge ${p.isNew?'new':'dup'}" style="position:absolute;top:auto">${p.isNew?'NEW':'×'+p.cnt}</span></div>`).join('')}</div>
+ if(k>=res.length){o.innerHTML=`<h2>${PACKS[OPEN.id].name} pack</h2><div class="summary n${res.length}">${res.map((p,j)=>`<div class="cellw" style="animation-delay:${j*70}ms">${cardV(p.i,p.v,true)}<span class="tag badge ${p.isNew?'new':'dup'}" style="position:absolute;top:auto">${p.isNew?'NEW':'×'+p.cnt}</span></div>`).join('')}</div>
   <p class="tip">${res.filter(p=>p.isNew).length} new · ${res.filter(p=>!p.isNew).length} duplicate${res.filter(p=>!p.isNew).length===1?'':'s'}</p>
   <div class="row" style="display:flex;gap:10px"><button class="btn q" data-a="closeOpen">Done</button>${OPEN.id!=='welcome'&&S.coins>=PACKS[OPEN.id].cost?`<button class="btn" data-a="again">Open another (${PACKS[OPEN.id].cost})</button>`:''}</div>`;return}
  o.innerHTML=`<div class="count" id="rcount">${k+1} / ${res.length}</div><div class="stage2"><div class="fx" id="fx"></div><div class="pile" id="pile">${res.map((p,j)=>j<k?'':`<div class="pc shown r-${C[p.i].r} v-${p.v}" data-j="${j}"><div class="front" style="display:block">${cardV(p.i,p.v)}</div></div>`).join('')}</div></div><div class="tip" id="rtip"></div><button class="btn q sm" data-a="skipall">Show all</button>`;
@@ -1264,7 +1266,7 @@ function flourish(p){const fx=$('fx');if(!fx)return;const r=C[p.i].r,v=p.v;SFX.f
 function revealTop(){if(!OPEN||OPEN.k<0||OPEN.k>=OPEN.res.length)return;const p=OPEN.res[OPEN.k],top=document.querySelector(`#pile .pc[data-j="${OPEN.k}"]`);if(!top||top.querySelector('.badge'))return;
  flourish(p);if(top.animate)top.animate([{transform:top.style.transform+' scale(1)'},{transform:top.style.transform+' scale(1.07)'},{transform:top.style.transform+' scale(1)'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});
  const b=document.createElement('div');b.className='badge '+(p.bond?'bnd':p.isNew?'new':'dup');
- b.textContent=p.bond?'Bond pull! 💗':p.isNew?(C[p.i].myth&&p.v==='n'?'NEW MYTHICAL ✦':p.v==='u'?'NEW LEGENDARY ♛':p.v==='s'?'NEW SHINY ✦':'NEW!'):`×${p.cnt}${p.tierUp?' · '+TN[p.tierUp-1]+' star!':''}`;top.appendChild(b);
+ b.textContent=p.bond?'Bond pull! 💗':p.isNew?(C[p.i].myth&&p.v==='n'?'NEW MYTHICAL ✦':p.v==='u'?'NEW LEGENDARY ♛':p.v==='s'?'NEW SHINY ✦':'NEW!'):`×${p.cnt}`;top.appendChild(b);
  $('rtip').textContent=(OPEN.k<OPEN.res.length-1?'Tap or swipe for the next card':'Tap to see your haul')}
 function tearDrag(){const w=$('pks');if(!w)return;const tr=w.querySelector('.tear');let x0=null,last=0,p=0;
  const set=q=>{tr.style.transition='none';tr.style.transform=`translate(${q*34}%,${-q*55}%) rotate(${-q*16}deg)`;};
@@ -1342,8 +1344,8 @@ function cosShop(){let h='';Object.keys(COS).forEach(t=>{h+=`<div class="sband">
   return `<button class="ctile ${eq?'eq':''}" data-a="${eq?'':own?'cequip':'cbuy'}" data-t="${t}" data-id="${x.id}">${prev}<b>${x.name}</b><span class="pprice ${eq||own||S.shards>=x.cost?'':'no'}">${eq?'Equipped':own?'Use':`<span class="shard"></span>${x.cost}`}</span></button>`}).join('')}</div></div>`});return h}
 function best(i){return own(i,'n')?'n':own(i,'s')?'s':'u'}
 function dispV(i){const v=S.disp[i];return v&&own(i,v)?v:best(i)}
-function bcell(i){const o=anyOwn(i),v=o?dispV(i):'n',n=own(i,v),t=tierOf(n);
- return `<button class="cell ${o?'':'locked'}" data-a="view" data-i="${i}" aria-label="${o?esc(C[i].n):'Unknown'}, number ${i+1}">${cardV(i,v,true)}<span class="cm">${t?starSvg(t,16):''}${n>1?`<b>×${n}</b>`:''}<span style="flex:1"></span>${own(i,'s')?'<i class="s" title="Shiny owned">✦</i>':''}${own(i,'u')?'<i class="u" title="Legendary owned">♛</i>':''}</span></button>`}
+function bcell(i){const o=anyOwn(i),v=o?dispV(i):'n',n=own(i,v);
+ return `<button class="cell ${o?'':'locked'}" data-a="view" data-i="${i}" aria-label="${o?esc(C[i].n):'Unknown'}, number ${i+1}">${cardV(i,v,true)}<span class="cm">${n>1?`<b>+${n-1} spare${n>2?'s':''}</b>`:''}<span style="flex:1"></span>${own(i,'s')?'<i class="s" title="Shiny owned">✦</i>':''}${own(i,'u')?'<i class="u" title="Legendary owned">♛</i>':''}</span></button>`}
 function pageHTML(p){const ids=DEXORD.slice(p*PER,p*PER+PER);let h=ids.map(bcell).join('');for(let k=ids.length;k<PER;k++)h+='<div class="sleeve"></div>';return h}
 const pages=()=>Math.ceil(DEXORD.length/PER);
 let BF='all',BCOL=(()=>{try{return +localStorage.getItem('hm-bcol')||4}catch(e){return 4}})();
@@ -1353,7 +1355,7 @@ function rBinder(){const u=C.filter((c,i)=>anyOwn(i)).length,bs=binderStyle(),sp
  const chip=(k,l)=>`<button class="fchip ${BF===k?'on':''}" data-a="bf" data-f="${k}" aria-pressed="${BF===k}">${l}</button>`;
  return `<div class="colwrap ${bs.cls}" style="${bs.st}"><div class="colhead"><div class="bstat"><b>${pctTxt(completion().pct)}</b> complete<br>${u}/${TOT()} found</div><span style="display:flex;gap:6px"><button class="ibtn" data-a="shop" aria-label="Customise collection">🎨</button><button class="ibtn" data-a="shinfo" aria-label="Shards"><span class="shard"></span></button><button class="ibtn" data-a="bcol" aria-label="Change card size">${BCOL===4?'▦':'▤'}</button></span></div>
  <div class="fchips">${chip('all','All')}${chip('owned','Owned')}${chip('spare',`Spares${sp?' '+sp:''}`)}${chip('missing','Missing')}</div>
- ${BF==='spare'&&sp?(()=>{const t=spares('all');return `<button class="btn t tradeall" data-a="tradebulk" data-m="all">Trade in all ${t.cp} spares · +${t.sh.toLocaleString()} <span class="shard"></span></button>`})():''}
+ ${BF==='spare'&&sp?(()=>{const t=spares('all');return `<button class="btn t tradeall" data-a="tradebulk" data-m="all">Trade in all ${t.cp} spares · +${withBonus(t.sh,t.cp).toLocaleString()} <span class="shard"></span>${bonusPct(t.cp)?`<small>+${bonusPct(t.cp)}% bonus</small>`:''}</button>`})():''}
  <div class="colgrid c${BCOL}">${ids.map(i=>anyOwn(i)?bcell(i):`<button class="cell empty" data-a="view" data-i="${i}" aria-label="Not collected, number ${pad(C[i].no)}"><span>${pad(C[i].no)}</span></button>`).join('')||'<p class="sub" style="grid-column:1/-1;text-align:center">Nothing here yet</p>'}</div></div>`}
 let DEXALL=false,DEXQ='',DEXOPEN=null,DEXLEG=false;
 function rDex(){const seen=C.filter((c,i)=>anyOwn(i)).length,q=DEXQ.toLowerCase();
@@ -1424,6 +1426,7 @@ function turn(d){const nb=BP+d;if(turning||nb<0||nb>=pages())return;turning=true
   el.animate([{filter:'brightness(1)'},{filter:'brightness(.55)'}],{duration:dur,easing:ease})}}
 let COLF='all',FROMCOL=false,VIEWI=null,VIEWV=null;
 const shv=(i,v)=>SHV[C[i].r]*VM[v];
+const bonusPct=n=>Math.min(50,Math.floor(n/10)*10),withBonus=(sh,n)=>Math.round(sh*(1+bonusPct(n)/100));
 function tradeIn(i,v,n){const have=own(i,v);n=Math.min(n,have-1);if(n<=0)return 0;S.owned[i+v]=have-n;const g=n*shv(i,v);S.shards+=g;return g}
 function spares(mode){let cp=0,sh=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{const n=own(i,v);const x=mode==='max'?Math.max(0,n-16):Math.max(0,n-1);cp+=x;sh+=x*shv(i,v)}));return{cp,sh}}
 function completion(){let got=0,tot=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{if(i===SECRET&&!anyOwn(i))return;if(v==='u'&&(!c.fin||c.noleg))return;tot++;if(own(i,v))got++}));return{got,tot,pct:got/tot*100}}
@@ -1438,8 +1441,8 @@ function collection(f){if(f)COLF=f;const fins=C.filter((c,i)=>c.fin&&!c.noleg&&!
  const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';
  m.innerHTML=`<div class="box" style="width:min(100%,560px)"><div class="bhead"><h2 style="margin:0">Collection</h2><button class="btn q sm" data-a="closeModal">Close</button></div>
  ${(()=>{const cp=completion();return `<div class="gcomp"><div><b>${pctTxt(cp.pct)}</b><span>game complete · ${cp.got}/${cp.tot}</span></div><div class="bar"><i style="width:${cp.pct}%"></i></div></div>`})()}<div class="info">${row('Normal',cnt('n'),TOT())}${row('Shiny ✦',cnt('s'),TOT())}${row('Legendary ♛',cnt('u'),fins)}<div class="r" style="flex-wrap:wrap;gap:8px;justify-content:flex-start">${TN.map((x,k)=>`<span>${starSvg(k+1,16)} ${Object.values(S.owned).filter(n=>tierOf(n)===k+1).length}</span>`).join('')}</div></div>
- <div class="chips">${[['all','All'],['s','Shiny ✦'],['u','Legendary ♛'],['stars','Starred'],['recent','Recent pulls']].map(([k,n])=>`<button data-a="colf" data-f="${k}" class="${COLF===k?'on':''}" aria-pressed="${COLF===k}">${n}</button>`).join('')}</div>
- ${items.length?`<div class="gal">${items.map(([i,v])=>{const n=own(i,v),t=tierOf(n);return `<button class="cell" data-a="cview" data-i="${i}" data-v="${v}" aria-label="${esc(C[i].n)} ${VN[v]}">${cardV(i,v,true)}<span class="cm">${t?starSvg(t,16):''}${n>1?`<b>×${n}</b>`:''}</span></button>`}).join('')}</div>`:`<p class="sub" style="text-align:center;margin:20px 0">${empty}</p>`}</div>`}
+ <div class="chips">${[['all','All'],['s','Shiny ✦'],['u','Legendary ♛'],['recent','Recent pulls']].map(([k,n])=>`<button data-a="colf" data-f="${k}" class="${COLF===k?'on':''}" aria-pressed="${COLF===k}">${n}</button>`).join('')}</div>
+ ${items.length?`<div class="gal">${items.map(([i,v])=>{const n=own(i,v),t=tierOf(n);return `<button class="cell" data-a="cview" data-i="${i}" data-v="${v}" aria-label="${esc(C[i].n)} ${VN[v]}">${cardV(i,v,true)}<span class="cm">${n>1?`<b>+${n-1} spare${n>2?'s':''}</b>`:''}</span></button>`}).join('')}</div>`:`<p class="sub" style="text-align:center;margin:20px 0">${empty}</p>`}</div>`}
 const lineTotal=l=>(S.bank[l.id]||0)+l.cards.reduce((a,n)=>a+['n','s','u'].reduce((b,v)=>b+(S.bond[IDX[n]+v]||0),0),0);
 const curVal=k=>{const l=LINES.find(x=>x.id===k);return l?lineTotal(l):(S.bond[k]||0)};
 const change=(k,days)=>(S.bev||[]).filter(e=>e.k===k&&e.t>now()-days*864e5).reduce((a,e)=>a+e.d,0);
@@ -1509,7 +1512,7 @@ function rSettings(){let h=`<h2>Settings</h2><h3>Habits</h3>`;
  return h}
 
 /* ----- card viewer ----- */
-function view(i,v){const c=C[i],o=anyOwn(i);if(!v)v=o?dispV(i):'n';const n=own(i,v),t=tierOf(n),dup=Math.max(0,n-1),next=TIERS.find(x=>x>dup);
+function view(i,v){const c=C[i],o=anyOwn(i);if(!v)v=o?dispV(i):'n';const n=own(i,v);
  const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';
  const canUp=v==='s'&&!own(i,'s')&&own(i,'n')>0&&!LINEOF[i];const vs=['n','s'].concat(c.fin&&!c.noleg?['u']:[]);
  VIEWI=i;VIEWV=v;m.innerHTML=`<div class="box vbox"><button class="xbtn" data-a="closeModal" aria-label="Close">✕</button><div class="vt" role="group" aria-label="Version">${vs.map(x=>`<button data-a="vv" data-i="${i}" data-v="${x}" class="${x===v?'on':''}" aria-pressed="${x===v}">${VN[x]}${x==='s'?' ✦':x==='u'?' ♛':''}<br><small>${own(i,x)?'×'+own(i,x):'not yet'}</small></button>`).join('')}</div>
@@ -1518,11 +1521,10 @@ function view(i,v){const c=C[i],o=anyOwn(i);if(!v)v=o?dispV(i):'n';const n=own(i
  ${n&&o&&dispV(i)!==v?`<button class="btn" data-a="disp" data-i="${i}" data-v="${v}">Show this version in my collection</button>`:n&&anyOwn(i)>own(i,v)||own(i,'s')||own(i,'u')?(n?'<p class="sub" style="text-align:center;margin:0">✓ This is the version shown in your collection</p>':''):''}
  <div class="info"><div class="r"><b>${o?esc(c.n):'???'} ${v!=='n'?'· '+VN[v]:''}</b><span>No. ${pad(C[i].no)} · ${RNAME[c.r]}</span></div>
  <div class="r"><span>Copies</span><b>${n}</b></div>
- ${n?`<div class="tiers">${TN.map((x,k)=>`<span class="${t>k?'':'off'}">${starSvg(k+1)}${x}<br>${TIERS[k]} dupe${TIERS[k]>1?'s':''}</span>`).join('')}</div><div class="r"><span>${next?`${next-dup} more duplicate${next-dup>1?'s':''} to ${TN[TIERS.indexOf(next)]}`:'Max tier! Extra copies are spare to trade in'}</span></div>`:''}
- ${n>1?`<div class="trade"><b>Trade in duplicates</b><span class="sub" style="margin:0">${shv(i,v)} shard${shv(i,v)>1?'s':''} each. Trading lowers your star tier.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm t" data-a="trade" data-i="${i}" data-v="${v}" data-n="1">Trade 1 (+${shv(i,v)})</button>${n>2?`<button class="btn sm q" data-a="trade" data-i="${i}" data-v="${v}" data-n="${n-1}">Trade all ${n-1} spares (+${shv(i,v)*(n-1)})</button>`:''}</div></div>`:''}${S.bond[i+v]?`<div class="r"><span>Bond on this card</span><b>${S.bond[i+v]} (${(bondChance(i+v)*100).toFixed(2)}% per slot)</b></div>`:''}
+ ${n>1?`<div class="trade"><b>Trade in spares</b><span class="sub" style="margin:0">${shv(i,v)} shard${shv(i,v)>1?'s':''} each${n>10?` · bulk bonus +${bonusPct(n-1)}%`:''}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm t" data-a="trade" data-i="${i}" data-v="${v}" data-n="1">Trade 1 (+${shv(i,v)})</button>${n>2?`<button class="btn sm q" data-a="trade" data-i="${i}" data-v="${v}" data-n="${n-1}">Trade all ${n-1} spares (+${withBonus(shv(i,v)*(n-1),n-1)})</button>`:''}</div></div>`:''}${S.bond[i+v]?`<div class="r"><span>Bond on this card</span><b>${S.bond[i+v]} (${(bondChance(i+v)*100).toFixed(2)}% per slot)</b></div>`:''}
  ${canUp?`<div class="r"><span>Upgrade to Shiny (you have ${S.shards})</span><b><span class="shard"></span> ${UPG[c.r]}</b></div><button class="btn t" data-a="upshiny" data-i="${i}" ${S.shards>=UPG[c.r]?'':'disabled'}>✦ Upgrade to Shiny</button>`:''}
  </div></div>`}
-function shardInfo(){const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';const a=spares('all'),x=spares('max');m.innerHTML=`<div class="report"><h3 style="margin-top:0"><span class="shard"></span> Shards</h3><p>You get shards by <b>trading in</b> duplicate cards. It's up to you: keep copies to climb star tiers, or trade them in.</p><ul><li>Per copy: Common ${SHV.common}, Rare ${SHV.uncommon}, Super Rare ${SHV.rare}, Mythical ${SHV.mythical}</li><li>Shiny ×3, Legendary ×6</li><li>You always keep at least one of every card</li></ul><p>Spend shards on a <b>Shard pack</b> (a card you don't have yet), to customise your collection, or to upgrade a card you own to its Shiny (Common ${UPG.common}, Rare ${UPG.uncommon}, Super Rare ${UPG.rare}, Mythical ${UPG.mythical}). Habit cards can only go Shiny through Bond.</p><p>To trade in, use the <b>Spares</b> filter in your Collection: trade them all at once, or open a card to trade just that one.</p><button class="btn q" data-a="closeModal">Close</button></div>`}
+function shardInfo(){const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';const a=spares('all'),x=spares('max');m.innerHTML=`<div class="report"><h3 style="margin-top:0"><span class="shard"></span> Shards</h3><p>You get shards by <b>trading in</b> duplicate cards. Trade more at once for a bulk bonus: +10% for every 10 spares, up to +50%.</p><ul><li>Per copy: Common ${SHV.common}, Rare ${SHV.uncommon}, Super Rare ${SHV.rare}, Mythical ${SHV.mythical}</li><li>Shiny ×3, Legendary ×6</li><li>You always keep at least one of every card</li></ul><p>Spend shards on a <b>Shard pack</b> (a card you don't have yet), to customise your collection, or to upgrade a card you own to its Shiny (Common ${UPG.common}, Rare ${UPG.uncommon}, Super Rare ${UPG.rare}, Mythical ${UPG.mythical}). Habit cards can only go Shiny through Bond.</p><p>To trade in, use the <b>Spares</b> filter in your Collection: trade them all at once, or open a card to trade just that one.</p><button class="btn q" data-a="closeModal">Close</button></div>`}
 function report(title,L){const m=$('modal');m.classList.remove('hide');m.innerHTML=`<div class="report"><h3 style="margin-top:0">${title}</h3><ul>${L.map(l=>`<li>${l}</li>`).join('')}</ul><button class="btn" data-a="closeModal">Nice</button></div>`}
 let ASKFN=null;
 function ask(msg,yes,fn,danger){ASKFN=fn;const m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';m.innerHTML=`<div class="report"><p style="margin-top:0;font-size:17px">${esc(msg)}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ${danger?'q':''}" data-a="askyes" ${danger?'style="background:#e0534f;color:#fff;border-color:#5a1414"':''}>${esc(yes)}</button><button class="btn q" data-a="closeModal">Cancel</button></div></div>`}
@@ -1565,8 +1567,8 @@ document.addEventListener('click',e=>{
  if(a==='coll'){collection();return}
  if(a==='bf'){BF=b.dataset.f;render();return}
  if(a==='bcol'){BCOL=BCOL===4?3:4;try{localStorage.setItem('hm-bcol',BCOL)}catch(e){}render();return}
- if(a==='trade'){const i=+b.dataset.i,v=b.dataset.v,n=+b.dataset.n,t0=tierOf(own(i,v)),t1=tierOf(own(i,v)-n);const go=()=>{const g=tradeIn(i,v,n);save();render();view(i,v);toast(`+${g} shards`)};if(t1<t0){ask(`Trade in ${n} ${C[i].n} for ${n*shv(i,v)} shards? Its star will drop to ${t1?TN[t1-1]:'none'}.`,'Trade',go);return}go();return}
- if(a==='tradebulk'){const m=b.dataset.m,sp=spares(m);ask(m==='max'?`Trade ${sp.cp} extra cards past Prismatic for ${sp.sh} shards? Your star tiers stay the same.`:`Trade in all ${sp.cp} spares for ${sp.sh.toLocaleString()} shards? You keep one of each card, but their star tiers reset.`,'Trade',()=>{let g=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{const n=own(i,v),x=m==='max'?Math.max(0,n-16):n-1;if(x>0)g+=tradeIn(i,v,x)}));save();render();toast(`+${g} shards`)},m==='all');return}
+ if(a==='trade'){const i=+b.dataset.i,v=b.dataset.v,n=+b.dataset.n,go=()=>{const b0=S.shards;tradeIn(i,v,n);const base=S.shards-b0,g=withBonus(base,n);S.shards=b0+g;save();render();view(i,v);toast(`+${g} shards${g>base?' (bulk bonus!)':''}`)};go();return}
+ if(a==='tradebulk'){const sp=spares('all'),tot=withBonus(sp.sh,sp.cp);ask(`Trade in all ${sp.cp} spares for ${tot.toLocaleString()} shards?${tot>sp.sh?` That includes a +${bonusPct(sp.cp)}% bulk bonus.`:''} You keep one of each card.`,'Trade',()=>{let g=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{const n=own(i,v)-1;if(n>0)g+=tradeIn(i,v,n)}));const t=withBonus(g,sp.cp);S.shards+=t-g;save();render();toast(`+${t.toLocaleString()} shards`)});return}
  if(a==='shop'){TAB='packs';SHOPTAB='cos';closeModal();render();scrollTo(0,0);return}
  if(a==='shoptab'){SHOPTAB=b.dataset.t;render();return}
  if(a==='pinfo'){pinfo(b.dataset.p);return}
