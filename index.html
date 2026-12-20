@@ -804,6 +804,9 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .tradeall{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:2px 0 10px}
 
 .tradeall small{opacity:.8;font-size:11px;margin-left:2px}
+
+.dayh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}.dayh h2{margin:0}.dayh .btn{flex:none}
+.fixb{background:linear-gradient(180deg,#5b3f7a,#43305c)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1153,7 +1156,7 @@ function gymWeek(k){const h=H('gym'),ks=weekKeys(k),st=fk(new Date(S.started||no
 function processDay(k,L){if(S.injured)D(k).inj=true;if(S.holiday)D(k).hol=true;const d=S.log[k];
  const dd=d||{h:{}};
  if(dd.hol){L.push(`${label(k)}: holiday 🏖️ no penalties`);return}
- if(!dd.sick)S.habits.filter(h=>activeOn(h,k)&&!h.opt&&!isDone(h,dd)&&!(h.type==='avoid'&&dd.h.nails==='bit')).forEach(h=>{const p=Math.min(S.coins,S.cfg.missPen);S.coins-=p;const ln=lineOf(h.id);let b=0;if(ln&&S.cfg.missBond)b=loseBond(ln.id,S.cfg.missBond);
+ if(!dd.sick)S.habits.filter(h=>activeOn(h,k)&&!h.opt&&!isDone(h,dd)&&!(h.type==='avoid'&&dd.h.nails==='bit')).forEach(h=>{const p=Math.min(S.coins,S.cfg.missPen);S.coins-=p;const ln=lineOf(h.id);let b=0;if(ln&&S.cfg.missBond)b=loseBond(ln.id,S.cfg.missBond);{const dl=D(k);(dl.pen||(dl.pen={}))[h.id]={c:p,b,l:ln?ln.id:null}}
   L.push(`Missed “${esc(h.name)}” on ${label(k)}: −${p} coins${b?`, −${b} Bond from the ${ln.name}`:''}`)});
  else if(dd.sick)L.push(`${label(k)}: unwell day, no penalties`);
  S.chores.filter(c=>c.day===k&&!c.done).forEach(c=>{const p=S.cfg.chorePen;S.coins=Math.max(0,S.coins-p);L.push(`Chore not done: “${esc(c.name)}”, −${p} coins`)});
@@ -1173,10 +1176,16 @@ function milestones(L,settling){if(!S.ms)S.ms={};let got=0;S.habits.filter(h=>h.
 function settle(L){const t=today();if(!S.lastDay){S.lastDay=t;return}let n=0;
  while(S.lastDay<t&&n<120){processDay(S.lastDay,L);S.lastDay=addD(S.lastDay,1);n++}if(S.lastDay<t)S.lastDay=t;
  S.chores=S.chores.filter(c=>c.day>=t);const cut=addD(t,-400);for(const k in S.log)if(k<cut)delete S.log[k]}
-function settleAndReport(){const L=[];settle(L);milestones(L,true);save();if(L.length)report('While you were away',L)}
+function settleAndReport(){const L=[];const l0=S.lastDay;settle(L);if(S.lastDay!==l0){S.msDrop={day:today(),prev:JSON.parse(JSON.stringify(S.ms||{}))};const yd=S.log[addD(today(),-1)];if(yd&&yd.pen&&Object.keys(yd.pen).length)L.push('Forgot to log something? Tap <b>Fix yesterday</b> on Today to set it right and get the penalty back.')}milestones(L,true);save();if(L.length)report('While you were away',L)}
 
 /* ----- habit actions ----- */
-function act(a,el){const k=(a==='gym'&&el.dataset.k&&el.dataset.k<=today())?el.dataset.k:today(),d=D(k),id=el.dataset.id,h=id&&H(id);
+let EDK=null;
+function fixPens(k){const d=S.log[k];if(!d||!d.pen)return;let back=0,bb=0;for(const id in d.pen){const h=H(id),r=d.pen[id];if(!h)continue;const ok=isDone(h,d)||(h.type==='avoid'&&d.h.nails==='bit');
+  if(ok&&!r.ref){r.ref=1;S.coins+=r.c;back+=r.c;if(r.b&&r.l){S.bank[r.l]=(S.bank[r.l]||0)+r.b;bev(r.l,r.b);bb+=r.b}}
+  else if(!ok&&r.ref){r.ref=0;const lost=Math.min(S.coins,r.c);S.coins-=lost;r.c=lost;if(r.b&&r.l)r.b=loseBond(r.l,r.b)}}
+ if(back){popCoins(back);toast(`Penalty refunded: +${back} coins${bb?`, +${bb} Bond`:''}`)}
+ if(S.msDrop&&S.msDrop.day===today()){const P=S.msDrop.prev;for(const hid in P){const m=S.ms[hid]||(S.ms[hid]={});for(const nm in P[hid])m[nm]=Math.max(m[nm]||0,P[hid][nm])}}}
+function act(a,el){const k=(a==='gym'&&el.dataset.k&&el.dataset.k<=today())?el.dataset.k:(EDK||today()),d=D(k),id=el.dataset.id,h=id&&H(id);
  if(a==='tick'){const was=!!d.h[id];d.h[id]=!was;if(!was)SFX.pop();const s=was?-1:1;earn(s*h.coins);if(lineOf(id))addBond(id,s);if(!was&&lineOf(id))toast(`+1 Bond for the ${lineOf(id).name}`)}
  else if(a==='inc'||a==='dec'){const was=d.h[id]||0,nw=Math.max(0,Math.min(h.target*2,was+(a==='inc'?1:-1)));if(nw===was)return;
   const before=was>=h.target,after=nw>=h.target;d.h[id]=nw;if(before!==after){earn(after?h.coins:-h.coins);addBond(id,after?1:-1);if(after)toast('+1 Bond for the Sippy line')}}
@@ -1192,8 +1201,8 @@ function act(a,el){const k=(a==='gym'&&el.dataset.k&&el.dataset.k<=today())?el.d
  else if(a==='chore'){const c=S.chores.find(x=>x.id===id),v=c.coins||S.cfg.choreCoins;c.done=!c.done;earn(c.done?v:-v)}
  else if(a==='delchore'){const c=S.chores.find(x=>x.id===id);if(c.done)earn(-(c.coins||S.cfg.choreCoins));S.chores=S.chores.filter(x=>x.id!==id)}
  else if(a==='addchore'){const v=$('choreIn').value.trim();if(!v)return;const cv=Math.max(5,Math.min(500,parseInt($('choreVal').value)||S.cfg.choreCoins));S.chores.push({id:'c'+now().toString(36),name:v.slice(0,60),day:k,done:false,coins:cv});$('choreIn').value=''}
- else if(a==='treat'){if(S.treat===k||!allDaily(k))return;S.treat=k;save();openPack('basic',true);return}
- milestones(null,false);save();render()}
+ else if(a==='treat'){if(EDK||S.treat===k||!allDaily(k))return;S.treat=k;save();openPack('basic',true);return}
+ if(EDK)fixPens(EDK);milestones(null,false);save();render()}
 
 /* ----- pulls ----- */
 function baseChance(i,v){return 0}
@@ -1289,7 +1298,7 @@ function render(){mythCheck();syncSecret();if(S.gymRefund){const r=S.gymRefund;d
  const m=$('main');m.innerHTML=TAB==='today'?rToday():TAB==='packs'?rPacks():TAB==='binder'?rBinder():TAB==='bond'?rBond():TAB==='hist'?rHistory():TAB==='dex'?rDex():rSettings()}
 function dot(k){const t=today();if(k==='packs')return S.coins>=PACKS.basic.cost;if(k==='bond')return LINES.some(l=>(S.bank[l.id]||0)>0&&H(l.habit).on);return false}
 const CN=n=>`<span class="cn2t"><span class="coin sm"></span>${n}</span>`;
-function rToday(){const k=today(),d=D(k);let h=`<h2>${label(k)}</h2>`;{const last=S.lastBackup||S.started||now(),sn=S.bkSnooze||0;if(now()-last>7*864e5&&now()-sn>2*864e5)h+=`<div class="holb"><span>💾 <b>Time to back up?</b><br><small>${S.lastBackup?'It\'s been over a week.':'You haven\'t backed up yet.'}</small></span><span style="display:flex;gap:6px"><button class="btn sm t" data-a="bfile">Back up</button><button class="btn sm q" data-a="bkl">Later</button></span></div>`}if(S.holiday)h+=`<div class="holb"><span>🏖️ <b>Holiday mode</b><br><small>No penalties, streaks paused. Anything you tick still earns.</small></span><button class="btn sm t" data-a="holiday">I'm back</button></div>`;
+function rToday(){if(EDK&&EDK!==addD(today(),-1))EDK=null;const k=EDK||today(),d=D(k);let h=EDK?`<div class="dayh"><h2>Yesterday</h2><button class="btn sm t" data-a="fixday">Back to today</button></div><div class="holb fixb"><span>✏️ <b>Fixing yesterday</b><br><small>Tick anything you forgot. Any penalty for it is refunded.</small></span></div>`:`<div class="dayh"><h2>${label(k)}</h2><button class="btn sm q" data-a="fixday">Fix yesterday</button></div>`;if(!EDK){{const last=S.lastBackup||S.started||now(),sn=S.bkSnooze||0;if(now()-last>7*864e5&&now()-sn>2*864e5)h+=`<div class="holb"><span>💾 <b>Time to back up?</b><br><small>${S.lastBackup?'It\'s been over a week.':'You haven\'t backed up yet.'}</small></span><span style="display:flex;gap:6px"><button class="btn sm t" data-a="bfile">Back up</button><button class="btn sm q" data-a="bkl">Later</button></span></div>`}if(S.holiday)h+=`<div class="holb"><span>🏖️ <b>Holiday mode</b><br><small>No penalties, streaks paused. Anything you tick still earns.</small></span><button class="btn sm t" data-a="holiday">I'm back</button></div>`}
  S.habits.filter(x=>x.on).forEach(x=>{const done=isDone(x,d),ln=lineOf(x.id);const bt=(ln?`<span class="lnb"><span class="bondi"></span>${esc(ln.cards[0])}</span>`:'')+stkChip(x);
   const row=(cls,meta,right,extra)=>`<div class="hab ${cls}"><div class="ic">${hi(x,34)}</div><div class="tx"><div class="nm">${esc(x.name)}</div><div class="meta">${meta}</div>${extra||''}</div>${right}</div>`;
   const chk=(a,on,lbl)=>`<button class="chk" data-a="${a}" data-id="${x.id}" aria-pressed="${on}" aria-label="${lbl}">${on?'✓':''}</button>`;
@@ -1303,6 +1312,7 @@ function rToday(){const k=today(),d=D(k);let h=`<h2>${label(k)}</h2>`;{const las
   else if(x.type==='weekly'&&S.injured)h+=row('off',`Paused 🩹 no penalties${bt}`,`<button class="btn sm t" data-a="injury">Better</button>`);
   else if(x.type==='weekly'){const w=gymWeek(k),g=d.h.gym;h+=row(g?'done':'',`<b>${w.c}/${w.target}</b> week${CN(x.coins)}${bt}`,chk('gym',!!g,'Went to the gym today'),`<div class="bar"><i style="width:${w.target?Math.min(100,w.c/w.target*100):100}%"></i></div><div class="gwk">${weekKeys(k).map((x,j)=>{const on=S.log[x]&&S.log[x].h.gym,gx=S.log[x]&&S.log[x].gx,fut=x>k;return `<button data-a="gym" data-id="gym" data-k="${x}" class="${on?'on':gx?'x':''} ${x===k?'td':''}" ${fut?'disabled':''} aria-label="Gym on ${'Mon Tue Wed Thu Fri Sat Sun'.split(' ')[j]}: ${on?'went':gx?"couldn't go":'not yet'}">${'MTWTFSS'[j]}</button>`}).join('')}</div><div class="chips2"><button class="${d.sick?'on':''}" data-a="sicktog" aria-pressed="${!!d.sick}">🤒 Unwell today</button><button data-a="injury">🩹 Injured</button></div>`)}});
 
+ if(EDK)return h;
  const ch=S.chores.filter(c=>c.day===k);
  h+=`<h3 style="display:flex;align-items:center;gap:8px">${hi({id:'chores'},28)} Chores <span class="meta" style="font:400 13px Rubik,system-ui,sans-serif;color:var(--mute);display:flex;gap:8px;align-items:center">−${S.cfg.chorePen} if left</span></h3>${ch.map(c=>`<div class="chore ${c.done?'done':''}"><button class="chk" style="width:40px;height:40px" data-a="chore" data-id="${c.id}" aria-pressed="${c.done}" aria-label="Done">${c.done?'✓':''}</button><span>${esc(c.name)}</span><span class="cval">${CN(c.coins||S.cfg.choreCoins)}</span><button class="x" data-a="delchore" data-id="${c.id}" aria-label="Remove chore">✕</button></div>`).join('')}
  <div class="addrow"><input type="text" id="choreIn" placeholder="Add a chore" maxlength="60" aria-label="New chore"><select id="choreVal" aria-label="Coins for this chore">${[10,25,50,100,200].map(v=>`<option value="${v}" ${v===S.cfg.choreCoins?'selected':''}>${v}</option>`).join('')}</select><button class="btn t" data-a="addchore">Add</button></div>`;
@@ -1554,6 +1564,7 @@ document.addEventListener('click',e=>{
  if(a==='bload'){loadState($('bcode').value);return}
  if(a==='bfile'){backupFile();return}
  if(a==='bkl'){S.bkSnooze=now();save();render();return}
+ if(a==='fixday'){if(!EDK){const y=addD(today(),-1),d=D(y);if(!d.pen&&!d.hol&&!d.sick&&y>=(S.started?fk(new Date(S.started)):y)){d.pen={};S.habits.filter(h=>activeOn(h,y)&&!h.opt&&!isDone(h,d)&&!(h.type==='avoid'&&d.h.nails==='bit')).forEach(h=>{const ln=lineOf(h.id);d.pen[h.id]={c:S.cfg.missPen,b:ln?S.cfg.missBond:0,l:ln?ln.id:null}})}}EDK=EDK?null:addD(today(),-1);render();window.scrollTo(0,0);return}
  if(a==='holiday'){if(S.holiday){S.holiday=false;save();render();toast('Welcome back! Habits are live again from tomorrow.')}else{ask('Go on holiday? Missed habits won\'t cost coins or Bond, and your streaks are paused until you tap “I\'m back”.','Go on holiday',()=>{S.holiday=true;D(today()).hol=true;save();render();toast('Enjoy your holiday 🏖️')})}return}
  if(a==='injury'){if(S.injured){S.injured=false;toast('Welcome back! Gym target is on again from next week.');const t=today();D(t).inj=true}else{ask('Pause the gym while you\'re injured? No target or penalties until you tap “I\'m better”. Your gym streak stays safe.','Pause gym',()=>{S.injured=true;D(today()).inj=true;save();render();toast('Gym paused. Get well soon!')});return}save();render();return}
  if(a==='buy'){closeModal();const P=PACKS[b.dataset.p];const id=b.dataset.p;if(id==='elite'){ask(`Spend ${P.cost} coins on an Elite pack?`,'Open it',()=>openPack(id));return}openPack(id);return}
