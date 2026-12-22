@@ -807,6 +807,7 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 
 .dayh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}.dayh h2{margin:0}.dayh .btn{flex:none}
 .fixb{background:linear-gradient(180deg,#5b3f7a,#43305c)}
+.summary.n3 .cellw{flex-basis:calc((100% - 24px)/4)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1050,7 +1051,7 @@ const PACKS={
  basic:{name:'Basic',cost:100,n:4,rd:.15,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#43a3a6',c2:'#143f52',cr:'#eef1f4',art:'Cindercub',desc:['4 cards','About a day of habits']},
  prem:{name:'Premium',cost:700,n:6,rd:.35,w:[.6,.32,.08],sh:2,lg:2,g:'uncommon',c1:'#f7ac90',c2:'#a83f5a',cr:'#eef1f4',art:'Octopulse',desc:['6 cards, at least one Rare or better','Double Shiny and Legendary chance','About a week of habits']},
  myth:{name:'Mythical',cost:4000,n:5,w:[0,.65,.35],sh:2,lg:2,g:'rare',c1:'#ff8fc8',c2:'#5a0d36',cr:'#eef1f4',art:'Ghowl',desc:[]},
- shard:{name:'Shard',cost:150,cur:'shards',n:1,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#5fd3e6',c2:'#14405a',cr:'#eef1f4',art:'Quiksilva',desc:['1 card you don\'t own yet, guaranteed','Bought with shards']},
+ shard:{name:'Shard',cost:150,cur:'shards',n:3,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#5fd3e6',c2:'#14405a',cr:'#eef1f4',art:'Quiksilva',desc:['3 cards: 1 you don\'t own yet, guaranteed','Bought with shards']},
  elite:{name:'Elite',cost:3000,n:6,rd:.6,w:[.45,.4,.15],sh:3,lg:3,g:'rare',c1:'#7a6fe0',c2:'#1c1a52',cr:'#eef1f4',art:'Dreadstag',desc:['6 cards, at least one Super Rare','Triple Shiny and Legendary chance','About a month of habits']}};
 const ZZ=(()=>{const n=16,d=2.4,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${(100-(k%2?d:0)).toFixed(2)}%`);return `polygon(${p.join(',')})`})();
 const ZT=(()=>{const n=16,d=22,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${k%2?100-d:100}%`);return `polygon(${p.join(',')})`})();
@@ -1242,12 +1243,13 @@ function newPull(){const P=PACKS.shard,ok=i=>!anyOwn(i)&&!LINEOF[i]&&!C[i].myth&
 const PITY=10,PITY_P=['basic','prem'];
 function openPack(id,free){const P=PACKS[id];
  if(id==='myth'&&!mythChance()){toast('Unlocks with a 30-day habit streak');return}
- if(P.cur==='shards'){const p=newPull();if(!p){toast('You own every card it can give!');return}if(S.shards<P.cost){toast('Not enough shards yet');return}S.shards-=P.cost;const res=[grant(p)];S.packs++;save();OPEN={id,res,k:-1,flipped:false};showOpen();return}
+ if(P.cur==='shards'){const p=newPull();if(!p){toast('You own every card it can give!');return}if(S.shards<P.cost){toast('Not enough shards yet');return}S.shards-=P.cost}
+ else
  if(!free){if(S.coins<P.cost){toast('Not enough coins yet');return}S.coins-=P.cost}
  if(id==='myth'){P._slot=Math.random()<mythChance();P._hit=P._slot}
  if(id==='welcome')S.welcome=false;
  const pit=PITY_P.includes(id),force=pit&&(S.pity||0)>=PITY-1;
- const res=[];for(let k=0;k<P.n;k++){const minR=(id==='myth')?'uncommon':(force&&k===P.n-1&&!res.some(x=>C[x.i].r==='rare'))?'rare':(k===P.n-1&&P.g&&!res.some(x=>RAR.indexOf(C[x.i].r)>=RAR.indexOf(P.g)))?P.g:null;res.push(grant(pullOne(P,minR,res.filter(x=>C[x.i].r==='rare').length)))}
+ const res=[];if(id==='shard')res.push(grant(newPull()));for(let k=res.length;k<P.n;k++){const minR=(id==='myth')?'uncommon':(force&&k===P.n-1&&!res.some(x=>C[x.i].r==='rare'))?'rare':(k===P.n-1&&P.g&&!res.some(x=>RAR.indexOf(C[x.i].r)>=RAR.indexOf(P.g)))?P.g:null;res.push(grant(pullOne(P,minR,res.filter(x=>C[x.i].r==='rare').length)))}
  if(pit)S.pity=res.some(x=>C[x.i].r==='rare')?0:(S.pity||0)+1;
  {const fl={};res.forEach(x=>(fl[x.i+x.v]=fl[x.i+x.v]||[]).push([x.isNew,x.cnt]));res.sort((a,b)=>score(a)-score(b));const k2={};res.forEach(x=>{const q=fl[x.i+x.v],j=k2[x.i+x.v]=(k2[x.i+x.v]||0);x.isNew=q[j][0];x.cnt=q[j][1];k2[x.i+x.v]++})}
  S.packs++;save();
