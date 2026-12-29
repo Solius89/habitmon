@@ -162,6 +162,14 @@
 .foot .rs-uncommon{background:#3f9a4a}
 .foot .rs-rare{background:linear-gradient(180deg,#f2c14e,#b8821c);color:#3a2600}
 .foot .rs-mythical{background:linear-gradient(180deg,#ff7ac0,#a2306e)}
+
+/* ----- Generation 2: silver chrome frame + II badge ----- */
+.card.g2:not(.super):not(.mythical){background:linear-gradient(135deg,#f4f7fa,#9aa6b2 22%,#e9eef3 38%,#7d8995 55%,#dfe5eb 72%,#8e9aa6 88%,#f4f7fa);box-shadow:0 14px 30px #0009,inset 0 0 0 1px #ffffff90,inset 0 0 0 .9cqw #ffffff22}
+.card.g2.uncommon:not(.super){background:linear-gradient(135deg,#eef6f2,#8fa9a0 22%,#e3efe9 38%,#6f8a80 55%,#dbe8e2 72%,#86a096 88%,#eef6f2)}
+.card.g2.rare:not(.super){background:linear-gradient(135deg,#fbf6e6,#a9a28c 22%,#f1ecd9 38%,#8c856e 55%,#ece4c9 72%,#b9a676 88%,#fbf6e6)}
+.card.g2 .in{position:relative}
+.g2b{position:absolute;z-index:6;top:-2.2cqw;right:-2.2cqw;width:7cqw;height:7cqw;border-radius:50%;display:grid;place-items:center;font:900 3.4cqw/1 Georgia,'Times New Roman',serif;letter-spacing:-.2cqw;color:#2b333c;background:radial-gradient(circle at 35% 30%,#ffffff,#c9d1d9 55%,#7f8b97);box-shadow:0 .4cqw 1cqw #0006,inset 0 0 0 .35cqw #ffffffb0}
+.card.g2 .setm{background:linear-gradient(135deg,#dfe5eb,#7d8995);color:#1b2229}
 :root{color-scheme:dark;--bg:#132634;--ink:#f6f1e6;--mute:#a8b6c2;--sal:#f1997b;--teal:#42abab;--navy:#183c4e;--cream:#fbf0de;--gold:#f5c95a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
@@ -808,6 +816,10 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .dayh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}.dayh h2{margin:0}.dayh .btn{flex:none}
 .fixb{background:linear-gradient(180deg,#5b3f7a,#43305c)}
 .summary.n3 .cellw{flex-basis:calc((100% - 24px)/4)}
+
+.gtabs{display:flex;gap:6px;margin:4px 0 10px}.gtabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 8px;border-radius:999px;background:#ffffff14;font:700 13px Rubik,sans-serif;color:#ffffffc0}.gtabs button small{font-weight:500;opacity:.75;margin-left:3px}.gtabs button.on{background:linear-gradient(135deg,#e9eef3,#9aa6b2);color:#1b2229}.gtabs button:focus-visible{outline:3px solid var(--gold)}
+.sband.g2b2{background:linear-gradient(180deg,#3f4954,#262d35)}
+.sband.g2b2 .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -990,22 +1002,44 @@ const C=[
  L('Peacrown','light/psychic',0,150,'Sunfan','1.5 m','18 kg',"Struts through palace gardens at sunset. When it fans its tail at night, every feather holds a tiny sun.",{fin:1,no:139}),
  L('Flamingling','fairy/fighting',0,45,'Stance','0.7 m','3 kg',"Practises kicks all day on one wobbly leg. It falls over a lot but never stops trying.",{no:146}),
  L('Flamantis','fairy/fighting',1,140,'Petalkick','1.8 m','16 kg',"Strikes with petal-blade arms faster than the eye can follow, then settles back onto one leg.",{fin:1,no:147,pos:30}),
- L('Gryphalo','light/bird',0,190,'Starward','1.9 m','60 kg',"Almost nobody has seen it. Those who have say it was waiting for them, as if it already knew their name.",{fin:1,myth:1,secret:1,no:151,pos:30})];
+ L('Gryphalo','light/bird',0,190,'Starward','1.9 m','60 kg',"Almost nobody has seen it. Those who have say it was waiting for them, as if it already knew their name.",{fin:1,myth:1,secret:1,no:151,pos:30}),
+ L('Sprigaffe','grass',0,50,'Sapling','1.1 m','40 kg',"Wobbles on new legs at the edge of meadows. The sprouts on its head turn to follow the sun all day.",{no:152,gen:2}),
+ L('Barkaffe','grass',1,110,'Timberneck','3.8 m','400 kg',"Strides through woodland nibbling the highest leaves. Vines climb its neck because they mistake it for a tree.",{no:153,gen:2}),
+ L('Canopraffe','grass',2,175,'Canopy','9.5 m','4200 kg',"Its crown shades a whole forest glade. Birds nest in its branches and never realise their tree is walking.",{fin:1,no:154,gen:2}),
+ L('Kindlewt','fire',0,45,'Candle','0.4 m','2 kg',"Crawls along warm streams with its gill-flames flickering. It sulks if its tail flame gets wet.",{no:155,gen:2}),
+ L('Scorchewt','fire',1,105,'Wickmane','1.8 m','60 kg',"Prowls around hot springs with its flame mane swept back. The stones it walks on stay warm until morning.",{no:156,gen:2}),
+ L('Pyronewt','fire',2,170,'Crownflame','4.2 m','700 kg',"Waits beside volcanic pools for days without moving. When its crown burns blue, even lava steps aside.",{fin:1,no:157,gen:2}),
+ L('Ripplay','water',0,45,'Glide','0.5 m','3 kg',"Skims the shallows of sunny lagoons. Its spots glow brighter the closer it gets to something curious.",{no:158,gen:2}),
+ L('Rayzor','water',1,110,'Kelpblade','2.4 m','180 kg',"Slices through kelp forests in silence. Divers only notice it when the light suddenly goes out above them.",{no:159,gen:2}),
+ L('Abyssmaw','water/shadow',2,180,'Abyss','11 m','3000 kg',"Drifts up from the deep ocean trench at night. Sailors say its glowing runes spell out the names of lost ships.",{fin:1,no:160,gen:2}),
+ L('Squabble','normal',0,40,'Scrapper','0.2 m','1 kg',"Picks fights with anything bigger than itself, which is everything. Its ears flare out when it thinks it's winning.",{no:161,gen:2}),
+ L('Brawlquill','normal',1,95,'Barnbrawl','0.9 m','14 kg',"Rules the hayloft through sheer stubbornness. Every scar on its snout comes with a story it exaggerates.",{no:162,gen:2}),
+ L('Skullsail','normal/bird',2,155,'Rooftop','2.1 m','70 kg',"Its ears grew so big that one night it simply took off. It glides over sleeping towns looking for a fight.",{fin:1,no:163,gen:2}),
+ L('Munchster','shadow',0,45,'Midnight','0.1 m','0.3 kg',"Only ever appears after 8pm. Open the fridge late at night and you may find it already sitting inside.",{no:164,gen:2}),
+ L('Chompster','shadow',1,100,'Larder','0.6 m','9 kg',"Stuffs its cheeks until they drag along the counter. It denies everything, crumbs and all.",{no:165,gen:2}),
+ L('Gorgantua','shadow/ice',2,175,'Gluttony','2.4 m','480 kg',"Empties a fridge in a single night and leaves the door wide open. Resisting it after dark is the true test of willpower.",{fin:1,no:166,gen:2}),
+ L('Canklet','metal/electric',0,40,'Fizz','0.15 m','0.4 kg',"Bounces off the walls the moment it's opened. Shake it and it gets dangerously excited.",{no:167,gen:2}),
+ L('Sodaskulk','metal/electric',1,100,'Sugarbuzz','0.9 m','8 kg',"Darts between shop aisles too fast to see. It can't sit still for a single second.",{no:168,gen:2}),
+ L('Fizzurge','metal/electric',2,165,'Overflow','2.3 m','260 kg',"So over-fizzed it erupts at the slightest touch. One of these a day is plenty.",{fin:1,no:169,gen:2}),
+ L('Podgox','ground',0,55,'Chonk','0.6 m','45 kg',"Looks soft and round, but it can lift a boulder twice its size. It just prefers not to.",{no:170,gen:2}),
+ L('Brawnox','ground/fighting',1,120,'Bulkhorn','2.6 m','900 kg',"Charges straight through rock pillars to build its strength. The runes on its muscles glow brighter after every meal.",{no:171,gen:2}),
+ L('Titanox','ground/fighting',2,190,'Shredded','3.4 m','1400 kg',"Every muscle has hardened into carved sandstone. It lifts mountains for fun and never skips a meal.",{fin:1,no:172,gen:2})];
 const prevOf=i=>{const c=C[i];if(!c.st)return -1;if(c.from)return C.findIndex(x=>x.n===c.from);return i-1};
 C.forEach((c,i)=>{c.r=c.myth?'mythical':c.fin?'rare':c.st?'uncommon':'common';if(!c.no)c.no=i+1});
+const G2LAST=Math.max(...C.filter(c=>c.gen===2).map(c=>c.no));
 const DEXORD=C.map((c,i)=>i).sort((a,b)=>C[a].no-C[b].no);
 const RS={common:'●',uncommon:'◆',rare:'★',mythical:'✦'};
 const slug=n=>n.toLowerCase();
 const pad=n=>String(n).padStart(3,'0');
 function card(c,i,mini){const prev=c.st?C[prevOf(i)]:null;
- return `<div class="card ${c.t[0]} ${c.r}" data-i="${i}" style="--art:url(art/${slug(c.n)}.jpg)">
- <div class="in">
+ return `<div class="card ${c.t[0]} ${c.r}${c.gen===2?' g2':''}" data-i="${i}" style="--art:url(art/${slug(c.n)}.jpg)">
+ <div class="in">${c.gen===2?'<span class="g2b">II</span>':''}
   <div class="top"><span class="stage">${c.myth?'Mythical':c.st?'Stage '+c.st:'Basic'}</span><span class="name" style="font-size:${(7.2*Math.min(1,12/c.n.length)).toFixed(2)}cqw">${c.n}</span><span class="hp"><small>HP</small>${c.hp}</span>${c.t.map(t=>`<span class="ty" style="background:${TYC[t]}"><svg viewBox="0 0 24 24" aria-label="${t} type">${ICON[t]}</svg></span>`).join('')}</div>
   <div class="evo">${prev?`${prev.noart?"":`<img src="art/${slug(prev.n)}.jpg" alt="">`}Evolves from ${prev.n}`:'&nbsp;'}</div>
   <div class="art">${c.noart?`<div class="noart">Art coming soon</div>`:`<img src="art/${slug(c.n)}.jpg" alt="${c.n}" style="object-position:center ${c.pos??45}%" >`}<div class="holo"></div></div>
   <div class="strip">${c.cat} Habitmon · ${c.h} · ${c.w}</div>
   <div class="dex"><b>Habitdex No. ${pad(c.no)}</b><p>${c.d}</p></div>
-  <div class="foot"><span>Illus. Gemini × Sam</span><span><span class="rs rs-${c.r}">${RS[c.r]} ${({common:'COMMON',uncommon:'RARE',rare:'SUPER RARE',mythical:'MYTHICAL'})[c.r]}</span> ${pad(c.no)}/150<span class="setm">S1</span></span></div>
+  <div class="foot"><span>Illus. Gemini × Sam</span><span><span class="rs rs-${c.r}">${RS[c.r]} ${({common:'COMMON',uncommon:'RARE',rare:'SUPER RARE',mythical:'MYTHICAL'})[c.r]}</span> ${pad(c.no)}/${c.gen===2?G2LAST:150}<span class="setm">${c.gen===2?'S2':'S1'}</span></span></div>
  </div><div class="irid"></div><div class="sheen"></div><div class="sparks"></div>${["a","b","c","d"].map(k=>`<svg class="cn ${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 14.6 9.4 24 12 14.6 14.6 12 24 9.4 14.6 0 12 9.4 9.4z" fill="#fff6c9" stroke="#c9952c" stroke-width="1"/></svg>`).join("")}<div class="glare"></div></div>`}
 const STAR='<path d="M12 0 14.6 9.4 24 12 14.6 14.6 12 24 9.4 14.6 0 12 9.4 9.4z" fill="currentColor"/>';
 const BK={std:'standard',shn:'shiny',leg:'legendary',myth:'mythical'};
@@ -1035,7 +1069,10 @@ const LINES=[
  {id:'water',habit:'water',name:'Sippy line',cards:['Sippy','Slurpy','Chugger']},
  {id:'meds',habit:'meds',name:'Pillican line',cards:['Pillican','Dosican','Medican']},
  {id:'weigh',habit:'weigh',name:'Pudgepaw line',cards:['Pudgepaw','Bamboost','Shreddabear']},
- {id:'read',habit:'read',name:'Pagemite line',cards:['Pagemite','Folimoth','Tomesage']}];
+ {id:'read',habit:'read',name:'Pagemite line',cards:['Pagemite','Folimoth','Tomesage']},
+ {id:'snack',habit:'snack',name:'Munchster line',cards:['Munchster','Chompster','Gorgantua']},
+ {id:'coke',habit:'coke',name:'Canklet line',cards:['Canklet','Sodaskulk','Fizzurge']},
+ {id:'protein',habit:'protein',name:'Podgox line',cards:['Podgox','Brawnox','Titanox']}];
 const DEFH=()=>[
  {id:'meds',name:'Take medication',ic:'💊',type:'daily',coins:15,on:true},
  {id:'water',name:'Drank enough water',ic:'💧',type:'daily',coins:5,opt:true,on:true},
@@ -1046,18 +1083,24 @@ const DEFH=()=>[
  {id:'bins',name:'Take the bins out',ic:'🗑️',type:'dayof',dow:2,coins:25,on:true},
  {id:'gym',name:'Gym',ic:'🏋️',type:'weekly',target:3,coins:30,bonus:100,on:true},
  {id:'weigh',name:'Weigh-in',ic:'⚖️',type:'weigh',coins:40,on:true},
- {id:'read',name:'Read',ic:'📖',type:'daily',coins:10,opt:true,on:true}];
+ {id:'read',name:'Read',ic:'📖',type:'daily',coins:10,opt:true,on:true},
+ ...G2H()];
+const G2H=()=>[
+ {id:'snack',name:'No snacking after 8pm',ic:'🍪',type:'daily',coins:10,opt:true,on:true},
+ {id:'coke',name:'One Coke or fewer',ic:'🥤',type:'daily',coins:10,opt:true,on:true},
+ {id:'protein',name:'Hit protein goal',ic:'🥩',type:'daily',coins:10,opt:true,on:true}];
 const PACKS={
  basic:{name:'Basic',cost:100,n:4,rd:.15,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#43a3a6',c2:'#143f52',cr:'#eef1f4',art:'Cindercub',desc:['4 cards','About a day of habits']},
  prem:{name:'Premium',cost:700,n:6,rd:.35,w:[.6,.32,.08],sh:2,lg:2,g:'uncommon',c1:'#f7ac90',c2:'#a83f5a',cr:'#eef1f4',art:'Octopulse',desc:['6 cards, at least one Rare or better','Double Shiny and Legendary chance','About a week of habits']},
  myth:{name:'Mythical',cost:4000,n:5,w:[0,.65,.35],sh:2,lg:2,g:'rare',c1:'#ff8fc8',c2:'#5a0d36',cr:'#eef1f4',art:'Ghowl',desc:[]},
  shard:{name:'Shard',cost:150,cur:'shards',n:3,w:[.72,.24,.04],sh:1,lg:1,g:null,c1:'#5fd3e6',c2:'#14405a',cr:'#eef1f4',art:'Quiksilva',desc:['3 cards: 1 you don\'t own yet, guaranteed','Bought with shards']},
+ g2:{name:'Gen 2',cost:200,n:4,rd:.15,w:[.72,.24,.04],sh:1,lg:1,g:null,gen:2,c1:'#c9d2dc',c2:'#39434f',cr:'#eef1f4',art:'Canopraffe',desc:['4 Gen 2 cards','The new generation']},
  elite:{name:'Elite',cost:3000,n:6,rd:.6,w:[.45,.4,.15],sh:3,lg:3,g:'rare',c1:'#7a6fe0',c2:'#1c1a52',cr:'#eef1f4',art:'Dreadstag',desc:['6 cards, at least one Super Rare','Triple Shiny and Legendary chance','About a month of habits']}};
 const ZZ=(()=>{const n=16,d=2.4,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${(100-(k%2?d:0)).toFixed(2)}%`);return `polygon(${p.join(',')})`})();
 const ZT=(()=>{const n=16,d=22,p=[];for(let k=0;k<=n;k++)p.push(`${(k/n*100).toFixed(2)}% ${k%2?d:0}%`);for(let k=n;k>=0;k--)p.push(`${(k/n*100).toFixed(2)}% ${k%2?100-d:100}%`);return `polygon(${p.join(',')})`})();
 const PKPOOL={basic:c=>!c.st&&!c.myth&&!c.fin,prem:c=>c.st&&!c.fin,elite:c=>c.fin&&!c.myth,myth:c=>c.myth&&!c.secret};
-function packArt(id){if(id==='basic'){const st=['Turtillery','Magmursa','Octopocalypse'];return st[Math.floor(pd(today()).getTime()/864e5)%3]}const f=PKPOOL[id];if(!f)return PACKS[id].art;const pool=C.filter((c,i)=>f(c)&&!LINEOF[i]);if(!pool.length)return PACKS[id].art;const d=Math.floor(pd(today()).getTime()/864e5),k=Object.keys(PKPOOL).indexOf(id);let x=(d*2654435761+k*97)>>>0;x^=x>>>13;x=Math.imul(x,1274126177)>>>0;return pool[x%pool.length].n}
-function packHTML(id){const P=PACKS[id];return `<div class="pkw" style="--c1:${P.c1};--c2:${P.c2};--cr:${P.cr}"><div class="pk" style="clip-path:${ZZ}"><div class="cr b"></div><div class="tex"></div><img class="lg" src="art/logo-${({prem:'shiny',elite:'legendary',myth:'mythical',shard:'shiny'})[id]||'standard'}.png" style="${id==='shard'?'filter:hue-rotate(-60deg) saturate(2.2)':''}" alt=""><div class="win"><img src="art/${slug(packArt(id))}.jpg" alt=""></div><div class="lab">${P.name.toUpperCase()}<small>${P.n} HABITMON CARD${P.n>1?'S':''}</small></div><div class="shn"></div></div><div class="tear" style="clip-path:${ZT}"></div></div>`}
+function packArt(id){if(id==='basic'){const st=['Turtillery','Magmursa','Octopocalypse'];return st[Math.floor(pd(today()).getTime()/864e5)%3]}if(id==='g2'){const st=['Canopraffe','Pyronewt','Abyssmaw'];return st[Math.floor(pd(today()).getTime()/864e5)%3]}const f=PKPOOL[id];if(!f)return PACKS[id].art;const pool=C.filter((c,i)=>f(c)&&!LINEOF[i]);if(!pool.length)return PACKS[id].art;const d=Math.floor(pd(today()).getTime()/864e5),k=Object.keys(PKPOOL).indexOf(id);let x=(d*2654435761+k*97)>>>0;x^=x>>>13;x=Math.imul(x,1274126177)>>>0;return pool[x%pool.length].n}
+function packHTML(id){const P=PACKS[id];return `<div class="pkw" style="--c1:${P.c1};--c2:${P.c2};--cr:${P.cr}"><div class="pk" style="clip-path:${ZZ}"><div class="cr b"></div><div class="tex"></div><img class="lg" src="art/logo-${({prem:'shiny',elite:'legendary',myth:'mythical',shard:'shiny'})[id]||'standard'}.png" style="${id==='shard'?'filter:hue-rotate(-60deg) saturate(2.2)':id==='g2'?'filter:grayscale(1) brightness(1.2) contrast(1.15)':''}" alt=""><div class="win"><img src="art/${slug(packArt(id))}.jpg" alt=""></div><div class="lab">${P.name.toUpperCase()}<small>${P.n} HABITMON CARD${P.n>1?'S':''}</small></div><div class="shn"></div></div><div class="tear" style="clip-path:${ZT}"></div></div>`}
 const RAR=['common','uncommon','rare'];
 const TIERS=[1,3,6,10,15],TN=['Bronze','Silver','Gold','Platinum','Prismatic'];
 const SHV={common:3,uncommon:5,rare:15,mythical:30},VM={n:1,s:3,u:6};
@@ -1069,12 +1112,13 @@ const hi=(h,sz)=>HICON.includes(h.id)?`<img class="hi" src="art/hab-${h.id}.png"
 
 /* ----- state ----- */
 const KEY='habitmon-v1';
-const fresh=()=>({v:1,resetV:1,optV1:true,gymFixV1:true,cidx:2,coins:100,shards:0,habits:DEFH(),log:{},chores:[],lastDay:null,owned:{},bond:{},bank:{},disp:{},cos:{owned:[]},treat:null,packs:0,bev:[],cfg:{chorePen:10,choreCoins:10,missPen:5,missBond:1,biteBond:2},savedAt:0,started:now()});
+const fresh=()=>({v:1,resetV:1,optV1:true,g2V1:true,gymFixV1:true,cidx:2,coins:100,shards:0,habits:DEFH(),log:{},chores:[],lastDay:null,owned:{},bond:{},bank:{},disp:{},cos:{owned:[]},treat:null,packs:0,bev:[],cfg:{chorePen:10,choreCoins:10,missPen:5,missBond:1,biteBond:2},savedAt:0,started:now()});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||S.v!==1)S=fresh();
 const loadedAt=S.savedAt||0;
 function remapCards(s){const rm=k=>{const m=/^(\d+)(.*)$/.exec(k);if(!m)return k;const i=+m[1];if(i>=109&&i<=111)return null;return (i>111?i-3:i)+m[2]};['owned','bond','disp'].forEach(o=>{if(!s[o])return;const n={};for(const k in s[o]){const nk=rm(k);if(nk!==null)n[nk]=s[o][k]}s[o]=n})}
 function migrate(s){if(s.resetV!==1){const f=fresh();f.lastDay=today();f.savedAt=now();return f}
+ if(!s.g2V1&&s.habits){G2H().forEach(h=>{if(!s.habits.some(x=>x.id===h.id))s.habits.push(h)});s.g2V1=true}
  if(!s.gymFixV1){try{const t=today();let sun=addD(t,-1);while(pd(sun).getDay()!==0)sun=addD(sun,-1);const ks=weekKeys(sun),L=s.log||{},st=fk(new Date(s.started||now()));
   if(s.lastDay&&s.lastDay>sun){const c=ks.reduce((a,x)=>a+((L[x]&&L[x].h&&L[x].h.gym)||0),0),inj=ks.filter(x=>L[x]&&(L[x].inj||L[x].hol)).length,sick=ks.filter(x=>L[x]&&L[x].sick).length;
    const oldT=Math.max(0,Math.round(3*(7-inj)/7)-Math.ceil(sick/2)),off=x=>{const d=L[x];return !!(d&&(d.gx||d.sick||d.inj||d.hol))};
@@ -1223,13 +1267,16 @@ async function backupFile(){const name=`habitmon-backup-${today()}.json`,data=JS
  if(ok){S.lastBackup=now();S.bkSnooze=0;save();render();toast('Backup saved 💾')}else toast('Could not save a file here. Try “Copy save code”.')}
 function syncSecret(){if(SECRET<0)return;const has=anyOwn(SECRET)>0,p=DEXORD.indexOf(SECRET);if(has&&p<0)DEXORD.push(SECRET);if(!has&&p>=0)DEXORD.splice(p,1)}
 const TOT=()=>C.length-(SECRET>=0&&!anyOwn(SECRET)?1:0);
+let CURG=1;const GEN=i=>C[i].gen||1;const DEXG=g=>DEXORD.filter(i=>GEN(i)===(g||CURG));
+const TOTG=g=>C.filter((c,i)=>(c.gen||1)===g&&!(i===SECRET&&!anyOwn(i))).length;const SEENG=g=>C.filter((c,i)=>(c.gen||1)===g&&anyOwn(i)).length;
+const genTabs=()=>`<div class="gtabs">${[1,2].map(g=>`<button class="${CURG===g?'on':''}" data-a="gen" data-g="${g}" aria-pressed="${CURG===g}">Gen ${g===1?'I':'II'} <small>${SEENG(g)}/${TOTG(g)}</small></button>`).join('')}</div>`;
 function pullOne(P,minR,nR){
  if(minR!=='rare')for(const key in S.bond){if(!S.bond[key])continue;const i=parseInt(key),v=key.slice(-1);if(!eligible(i,v))continue;if(Math.random()<bondChance(key))return{i,v,bond:true}}
  if(P===PACKS.myth&&P._slot){P._slot=false;const ms=C.map((c,i)=>i).filter(i=>C[i].myth&&!C[i].secret);const i=ms[Math.floor(Math.random()*ms.length)];let v='n';if(own(i,'s')&&Math.random()<LEGEND*P.lg)v='u';else if(own(i,'n')&&Math.random()<SHINY*P.sh)v='s';return{i,v,myth:true}}
- if(SECRET>=0&&Math.random()<0.0008){const i=SECRET;let v='n';if(own(i,'s')&&Math.random()<LEGEND*P.lg)v='u';else if(own(i,'n')&&Math.random()<SHINY*P.sh)v='s';return{i,v,myth:true}}
+ if(SECRET>=0&&!P.gen&&Math.random()<0.0008){const i=SECRET;let v='n';if(own(i,'s')&&Math.random()<LEGEND*P.lg)v='u';else if(own(i,'n')&&Math.random()<SHINY*P.sh)v='s';return{i,v,myth:true}}
  {const ch0=0;if(ch0){const ch=ch0*(P.lg||1);const ms=C.map((c,i)=>i).filter(i=>C[i].myth);if(ms.length&&Math.random()<ch){const i=ms[Math.floor(Math.random()*ms.length)];let v='n';if(own(i,'s')&&Math.random()<LEGEND*P.lg)v='u';else if(own(i,'n')&&Math.random()<SHINY*P.sh)v='s';return{i,v,myth:true}}}}
  let r=Math.random(),ri=0;if(r>P.w[0])ri=1;if(r>P.w[0]+P.w[1])ri=2;if(ri===2&&nR&&P.rd&&Math.random()>Math.pow(P.rd,nR))ri=1;if(minR)ri=Math.max(ri,RAR.indexOf(minR));
- const pool=C.map((c,i)=>i).filter(i=>C[i].r===RAR[ri]&&!C[i].noart&&!lineBlocked(i));
+ const pool=C.map((c,i)=>i).filter(i=>C[i].r===RAR[ri]&&!C[i].noart&&!lineBlocked(i)&&(C[i].gen||1)===(P.gen||1));
  const wts=pool.map(i=>(anyOwn(i)?1:2.2)*(LINEOF[i]?.5:1)),tot=wts.reduce((a,b)=>a+b,0);let x=Math.random()*tot,i=pool[0];
  for(let k=0;k<pool.length;k++){x-=wts[k];if(x<=0){i=pool[k];break}}
  let v='n';if(C[i].fin&&!C[i].noleg&&own(i,'s')&&Math.random()<LEGEND*P.lg)v='u';else if(own(i,'n')&&Math.random()<SHINY*P.sh)v='s';
@@ -1237,10 +1284,10 @@ function pullOne(P,minR,nR){
 function grant(p){const key=p.i+p.v,before=S.owned[key]||0;if(!S.recent)S.recent=[];S.recent.unshift({i:p.i,v:p.v});if(S.recent.length>30)S.recent.length=30;S.owned[key]=before+1;p.cnt=before+1;p.isNew=!before;
  return p}
 let OPEN=null;
-function newPull(){const P=PACKS.shard,ok=i=>!anyOwn(i)&&!LINEOF[i]&&!C[i].myth&&!C[i].noart;
+function newPull(){const P=PACKS.shard,ok=i=>!anyOwn(i)&&!LINEOF[i]&&!C[i].myth&&!C[i].noart&&!C[i].gen;
  let r=Math.random(),ri=r>P.w[0]+P.w[1]?2:r>P.w[0]?1:0;const order=[ri,...[0,1,2].filter(x=>x!==ri)];
  for(const k of order){const pool=C.map((c,i)=>i).filter(i=>C[i].r===RAR[k]&&ok(i));if(pool.length)return{i:pool[Math.floor(Math.random()*pool.length)],v:'n'}}return null}
-const PITY=10,PITY_P=['basic','prem'];
+const PITY=10,PITY_P=['basic','prem','g2'];
 function openPack(id,free){const P=PACKS[id];
  if(id==='myth'&&!mythChance()){toast('Unlocks with a 30-day habit streak');return}
  if(P.cur==='shards'){const p=newPull();if(!p){toast('You own every card it can give!');return}if(S.shards<P.cost){toast('Not enough shards yet');return}S.shards-=P.cost}
@@ -1331,6 +1378,7 @@ function rPacks(){let h=`
  ['basic','prem','elite'].forEach(id=>h+=ptile(id));
  h+=`</div></div>`;
  const c=mythChance();
+ h+=`<div class="sband g2b2"><div class="sbt"><b>Generation II</b></div><div class="pgrid">${ptile('g2')}</div></div>`;
  h+=`<div class="sband"><div class="sbt"><b>Special packs</b></div><div class="pgrid">${ptile('shard')}${ptile('myth',{lock:!c,tag:c?Math.round(c*100)+'%':null})}</div></div>`;
  return h}
 function pinfo(id){const P=PACKS[id],m=$('modal'),myth=id==='myth',lk=myth&&!mythChance(),sh=P.cur==='shards',bal=sh?S.shards:S.coins;
@@ -1358,23 +1406,23 @@ function best(i){return own(i,'n')?'n':own(i,'s')?'s':'u'}
 function dispV(i){const v=S.disp[i];return v&&own(i,v)?v:best(i)}
 function bcell(i){const o=anyOwn(i),v=o?dispV(i):'n',n=own(i,v);
  return `<button class="cell ${o?'':'locked'}" data-a="view" data-i="${i}" aria-label="${o?esc(C[i].n):'Unknown'}, number ${i+1}">${cardV(i,v,true)}<span class="cm">${n>1?`<b>+${n-1} spare${n>2?'s':''}</b>`:''}<span style="flex:1"></span>${own(i,'s')?'<i class="s" title="Shiny owned">✦</i>':''}${own(i,'u')?'<i class="u" title="Legendary owned">♛</i>':''}</span></button>`}
-function pageHTML(p){const ids=DEXORD.slice(p*PER,p*PER+PER);let h=ids.map(bcell).join('');for(let k=ids.length;k<PER;k++)h+='<div class="sleeve"></div>';return h}
-const pages=()=>Math.ceil(DEXORD.length/PER);
+function pageHTML(p){const ids=DEXG().slice(p*PER,p*PER+PER);let h=ids.map(bcell).join('');for(let k=ids.length;k<PER;k++)h+='<div class="sleeve"></div>';return h}
+const pages=()=>Math.ceil(DEXG().length/PER);
 let BF='all',BCOL=(()=>{try{return +localStorage.getItem('hm-bcol')||4}catch(e){return 4}})();
 const hasSpare=i=>['n','s','u'].some(v=>own(i,v)>1);
-function rBinder(){const u=C.filter((c,i)=>anyOwn(i)).length,bs=binderStyle(),sp=DEXORD.filter(hasSpare).length;
- const ids=DEXORD.filter(i=>BF==='all'||(BF==='owned'&&anyOwn(i))||(BF==='spare'&&hasSpare(i))||(BF==='missing'&&!anyOwn(i)));
+function rBinder(){const u=SEENG(CURG),bs=binderStyle(),sp=DEXG().filter(hasSpare).length;
+ const ids=DEXG().filter(i=>BF==='all'||(BF==='owned'&&anyOwn(i))||(BF==='spare'&&hasSpare(i))||(BF==='missing'&&!anyOwn(i)));
  const chip=(k,l)=>`<button class="fchip ${BF===k?'on':''}" data-a="bf" data-f="${k}" aria-pressed="${BF===k}">${l}</button>`;
- return `<div class="colwrap ${bs.cls}" style="${bs.st}"><div class="colhead"><div class="bstat"><b>${pctTxt(completion().pct)}</b> complete<br>${u}/${TOT()} found</div><span style="display:flex;gap:6px"><button class="ibtn" data-a="shop" aria-label="Customise collection">🎨</button><button class="ibtn" data-a="shinfo" aria-label="Shards"><span class="shard"></span></button><button class="ibtn" data-a="bcol" aria-label="Change card size">${BCOL===4?'▦':'▤'}</button></span></div>
- <div class="fchips">${chip('all','All')}${chip('owned','Owned')}${chip('spare',`Spares${sp?' '+sp:''}`)}${chip('missing','Missing')}</div>
+ return `<div class="colwrap ${bs.cls}" style="${bs.st}"><div class="colhead"><div class="bstat"><b>${pctTxt(completion(CURG).pct)}</b> complete<br>${u}/${TOTG(CURG)} found</div><span style="display:flex;gap:6px"><button class="ibtn" data-a="shop" aria-label="Customise collection">🎨</button><button class="ibtn" data-a="shinfo" aria-label="Shards"><span class="shard"></span></button><button class="ibtn" data-a="bcol" aria-label="Change card size">${BCOL===4?'▦':'▤'}</button></span></div>
+ ${genTabs()}<div class="fchips">${chip('all','All')}${chip('owned','Owned')}${chip('spare',`Spares${sp?' '+sp:''}`)}${chip('missing','Missing')}</div>
  ${BF==='spare'&&sp?(()=>{const t=spares('all');return `<button class="btn t tradeall" data-a="tradebulk" data-m="all">Trade in all ${t.cp} spares · +${withBonus(t.sh,t.cp).toLocaleString()} <span class="shard"></span>${bonusPct(t.cp)?`<small>+${bonusPct(t.cp)}% bonus</small>`:''}</button>`})():''}
  <div class="colgrid c${BCOL}">${ids.map(i=>anyOwn(i)?bcell(i):`<button class="cell empty" data-a="view" data-i="${i}" aria-label="Not collected, number ${pad(C[i].no)}"><span>${pad(C[i].no)}</span></button>`).join('')||'<p class="sub" style="grid-column:1/-1;text-align:center">Nothing here yet</p>'}</div></div>`}
 let DEXALL=false,DEXQ='',DEXOPEN=null,DEXLEG=false;
-function rDex(){const seen=C.filter((c,i)=>anyOwn(i)).length,q=DEXQ.toLowerCase();
- let h=`<div class="bhead"><h2>Habitdex</h2><span class="pill">${seen}/${TOT()} owned</span></div>
+function rDex(){const seen=SEENG(CURG),q=DEXQ.toLowerCase();
+ let h=`<div class="bhead"><h2>Habitdex</h2><span class="pill">${seen}/${TOTG(CURG)} owned</span></div>${genTabs()}
  <div class="addrow" style="margin:6px 0 8px"><input type="text" id="dexq" placeholder="Search by name or type" value="${esc(DEXQ)}" aria-label="Search the Habitdex"></div>
  <div class="dex2">`;
- DEXORD.forEach(i=>{const c=C[i];const s=anyOwn(i)||DEXALL;if(q&&!(s&&(c.n.toLowerCase().includes(q)||c.t.join(' ').includes(q))))return;
+ DEXG().forEach(i=>{const c=C[i];const s=anyOwn(i)||DEXALL;if(q&&!(s&&(c.n.toLowerCase().includes(q)||c.t.join(' ').includes(q))))return;
   const op=DEXOPEN===i;
   h+=`<button class="drow ${s?'':'unseen'} ${op?'open':''}" data-a="dexo" data-i="${i}" aria-expanded="${op}"><span class="dn">${pad(C[i].no)}</span><span class="dimg"><img src="art/${slug(c.n)}.jpg" alt="" style="object-position:center ${c.pos??45}%"></span><span class="dtx"><b>${s?esc(c.n):'???'}</b><span>${s?c.t.map(t=>`<i class="dty" style="background:${TYC[t]}">${t}</i>`).join(''):''}${s?` <small>${c.cat} Habitmon</small>`:''}</span></span>${anyOwn(i)?'<span class="got">✓</span>':''}</button>`;
   if(op&&s){const line=[];let a=i;while(a>0&&C[a].st)a--;let b=a;do{line.push(b);b++}while(b<C.length&&C[b].st);
@@ -1441,7 +1489,7 @@ const shv=(i,v)=>SHV[C[i].r]*VM[v];
 const bonusPct=n=>Math.min(50,Math.floor(n/10)*10),withBonus=(sh,n)=>Math.round(sh*(1+bonusPct(n)/100));
 function tradeIn(i,v,n){const have=own(i,v);n=Math.min(n,have-1);if(n<=0)return 0;S.owned[i+v]=have-n;const g=n*shv(i,v);S.shards+=g;return g}
 function spares(mode){let cp=0,sh=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{const n=own(i,v);const x=mode==='max'?Math.max(0,n-16):Math.max(0,n-1);cp+=x;sh+=x*shv(i,v)}));return{cp,sh}}
-function completion(){let got=0,tot=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{if(i===SECRET&&!anyOwn(i))return;if(v==='u'&&(!c.fin||c.noleg))return;tot++;if(own(i,v))got++}));return{got,tot,pct:got/tot*100}}
+function completion(g){let got=0,tot=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{if(g&&(c.gen||1)!==g)return;if(i===SECRET&&!anyOwn(i))return;if(v==='u'&&(!c.fin||c.noleg))return;tot++;if(own(i,v))got++}));return{got,tot,pct:got/tot*100}}
 const pctTxt=p=>p===100?'100%':p.toFixed(1)+'%';
 function collection(f){if(f)COLF=f;const fins=C.filter((c,i)=>c.fin&&!c.noleg&&!(i===SECRET&&!anyOwn(i))).length,cnt=v=>C.filter((c,i)=>own(i,v)).length;
  const row=(lbl,n,t)=>`<div class="r"><span>${lbl}</span><b>${n}/${t}</b></div><div class="bar" style="margin-bottom:10px"><i style="width:${n/t*100}%"></i></div>`;
@@ -1529,7 +1577,7 @@ function view(i,v){const c=C[i],o=anyOwn(i);if(!v)v=o?dispV(i):'n';const n=own(i
  const canUp=v==='s'&&!own(i,'s')&&own(i,'n')>0&&!LINEOF[i];const vs=['n','s'].concat(c.fin&&!c.noleg?['u']:[]);
  VIEWI=i;VIEWV=v;m.innerHTML=`<div class="box vbox"><button class="xbtn" data-a="closeModal" aria-label="Close">✕</button><div class="vt" role="group" aria-label="Version">${vs.map(x=>`<button data-a="vv" data-i="${i}" data-v="${x}" class="${x===v?'on':''}" aria-pressed="${x===v}">${VN[x]}${x==='s'?' ✦':x==='u'?' ♛':''}<br><small>${own(i,x)?'×'+own(i,x):'not yet'}</small></button>`).join('')}</div>
  <div class="big"><div class="vflip ${n?'':'locked'}" id="vf">${cardV(i,n?v:'n')}${back(backKey(v,i),true)}</div></div>
- <div class="vnav"><button data-a="vgo" data-d="-1" aria-label="Previous card" ${DEXORD.indexOf(i)<=0?'disabled':''}>‹</button><span>${n?'Tap to flip · swipe for next':'Not collected yet · swipe for next'}</span><button data-a="vgo" data-d="1" aria-label="Next card" ${DEXORD.indexOf(i)>=DEXORD.length-1?'disabled':''}>›</button></div>
+ <div class="vnav"><button data-a="vgo" data-d="-1" aria-label="Previous card" ${DEXG(GEN(i)).indexOf(i)<=0?'disabled':''}>‹</button><span>${n?'Tap to flip · swipe for next':'Not collected yet · swipe for next'}</span><button data-a="vgo" data-d="1" aria-label="Next card" ${DEXORD.indexOf(i)>=DEXORD.length-1?'disabled':''}>›</button></div>
  ${n&&o&&dispV(i)!==v?`<button class="btn" data-a="disp" data-i="${i}" data-v="${v}">Show this version in my collection</button>`:n&&anyOwn(i)>own(i,v)||own(i,'s')||own(i,'u')?(n?'<p class="sub" style="text-align:center;margin:0">✓ This is the version shown in your collection</p>':''):''}
  <div class="info"><div class="r"><b>${o?esc(c.n):'???'} ${v!=='n'?'· '+VN[v]:''}</b><span>No. ${pad(C[i].no)} · ${RNAME[c.r]}</span></div>
  <div class="r"><span>Copies</span><b>${n}</b></div>
@@ -1579,6 +1627,7 @@ document.addEventListener('click',e=>{
  if(a==='disp'){S.disp[+b.dataset.i]=b.dataset.v;save();view(+b.dataset.i,b.dataset.v);render();toast('Collection updated');return}
  if(a==='coll'){collection();return}
  if(a==='bf'){BF=b.dataset.f;render();return}
+ if(a==='gen'){CURG=+b.dataset.g;DEXOPEN=null;BP=0;render();return}
  if(a==='bcol'){BCOL=BCOL===4?3:4;try{localStorage.setItem('hm-bcol',BCOL)}catch(e){}render();return}
  if(a==='trade'){const i=+b.dataset.i,v=b.dataset.v,n=+b.dataset.n,go=()=>{const b0=S.shards;tradeIn(i,v,n);const base=S.shards-b0,g=withBonus(base,n);S.shards=b0+g;save();render();view(i,v);toast(`+${g} shards${g>base?' (bulk bonus!)':''}`)};go();return}
  if(a==='tradebulk'){const sp=spares('all'),tot=withBonus(sp.sh,sp.cp);ask(`Trade in all ${sp.cp} spares for ${tot.toLocaleString()} shards?${tot>sp.sh?` That includes a +${bonusPct(sp.cp)}% bulk bonus.`:''} You keep one of each card.`,'Trade',()=>{let g=0;C.forEach((c,i)=>['n','s','u'].forEach(v=>{const n=own(i,v)-1;if(n>0)g+=tradeIn(i,v,n)}));const t=withBonus(g,sp.cp);S.shards+=t-g;save();render();toast(`+${t.toLocaleString()} shards`)});return}
@@ -1643,7 +1692,7 @@ function fitBinder(){const b=$('binder2'),pg=$('bpage');if(!b||!pg)return;const 
  let cw=Math.max(78,Math.min(colW,rowH*63/88));pg.style.setProperty('--cw',cw+'px');
  const limit=innerHeight-(full?8:tabs.offsetHeight+6);for(let k=0;k<3;k++){const over=b.getBoundingClientRect().bottom+(nav?nav.offsetHeight+10:60)-limit;if(over<=1)break;cw=Math.max(78,cw-over/2*63/88-1);pg.style.setProperty('--cw',cw+'px')}}
 addEventListener('resize',()=>fitBinder());
-function vgo(d){if(VIEWI===null||!$('vf'))return;const p=DEXORD.indexOf(VIEWI)+d;if(p<0||p>=DEXORD.length)return;view(DEXORD[p]);const bx=document.querySelector('.vbox .big');if(bx&&bx.animate)bx.animate([{transform:`translateX(${d*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})}
+function vgo(d){if(VIEWI===null||!$('vf'))return;const L=DEXG(GEN(VIEWI)),p=L.indexOf(VIEWI)+d;if(p<0||p>=L.length)return;view(L[p]);const bx=document.querySelector('.vbox .big');if(bx&&bx.animate)bx.animate([{transform:`translateX(${d*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})}
 let vx=null,vy=0;document.addEventListener('pointerdown',e=>{vx=e.target.closest('.vbox')?e.clientX:null;vy=e.clientY});
 document.addEventListener('pointerup',e=>{if(vx===null)return;const dx=e.clientX-vx,dy=e.clientY-vy;vx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){VSW=true;setTimeout(()=>VSW=false,300);vgo(dx<0?1:-1)}});
 let VSW=false;
