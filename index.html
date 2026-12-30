@@ -820,6 +820,14 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .gtabs{display:flex;gap:6px;margin:4px 0 10px}.gtabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 8px;border-radius:999px;background:#ffffff14;font:700 13px Rubik,sans-serif;color:#ffffffc0}.gtabs button small{font-weight:500;opacity:.75;margin-left:3px}.gtabs button.on{background:linear-gradient(135deg,#e9eef3,#9aa6b2);color:#1b2229}.gtabs button:focus-visible{outline:3px solid var(--gold)}
 .sband.g2b2{background:linear-gradient(180deg,#3f4954,#262d35)}
 .sband.g2b2 .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.prot .pbig{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px}.prot .pbig b{font:700 34px Fredoka,Rubik,sans-serif;color:var(--gold)}.prot .pbig span{opacity:.75}
+.prot .bar{height:8px;border-radius:5px;background:#ffffff1c;overflow:hidden}.prot .bar i{display:block;height:100%;background:linear-gradient(90deg,#e9825f,#f5c95a);border-radius:5px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchip{all:unset;cursor:pointer;padding:8px 11px;border-radius:999px;background:#ffffff14;font:500 13px Rubik,sans-serif;display:inline-flex;gap:5px;align-items:center}.pchip b{color:var(--gold);font-weight:700}.pchip i{font-style:normal;background:var(--gold);color:#1a1200;border-radius:999px;padding:0 6px;font-weight:700;font-size:12px}.pchip.on{background:#f5c95a2a;box-shadow:inset 0 0 0 1.5px #f5c95a90}.pchip:focus-visible{outline:3px solid var(--gold)}
+.pcust{margin-top:10px;display:flex;gap:6px}.pcust #pcn{flex:1;min-width:0}.pcust #pcg{width:64px}
+.plist{display:flex;flex-direction:column;gap:4px}.plist div{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#ffffff0d;font-size:14px}.plist span{flex:1}.plist b{color:var(--gold)}.plist button{all:unset;cursor:pointer;opacity:.6;padding:2px 6px}
+.pset{margin-top:14px;border-top:1px solid #ffffff1c;padding-top:10px}.pset summary{cursor:pointer;font-weight:600}.pgoal{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.pgoal select,.pgoal input{background:#0f2733;color:#fff;border:1px solid #ffffff30;border-radius:10px;padding:8px}.pgoal #pgown{width:70px}
+.hab .plog{flex:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1223,6 +1231,37 @@ function settle(L){const t=today();if(!S.lastDay){S.lastDay=t;return}let n=0;
  S.chores=S.chores.filter(c=>c.day>=t);const cut=addD(t,-400);for(const k in S.log)if(k<cut)delete S.log[k]}
 function settleAndReport(){const L=[];const l0=S.lastDay;settle(L);if(S.lastDay!==l0){S.msDrop={day:today(),prev:JSON.parse(JSON.stringify(S.ms||{}))};const yd=S.log[addD(today(),-1)];if(yd&&yd.pen&&Object.keys(yd.pen).length)L.push('Forgot to log something? Tap <b>Fix yesterday</b> on Today to set it right and get the penalty back.')}milestones(L,true);save();if(L.length)report('While you were away',L)}
 
+/* ----- protein tracker ----- */
+const PFOODS=()=>[{n:'Fuel10K choc porridge',g:13},{n:'Fuel10K 20g porridge',g:20},{n:'Protein yogurt',g:20},{n:'Bacon, 2 rashers',g:12},{n:'Hard-boiled egg',g:6},{n:'Protein bar',g:20},{n:'Protein shake',g:25},{n:'Chicken breast',g:35},{n:'HelloFresh meal',g:35},{n:'Glass of milk',g:8}];
+function protCfg(){if(!S.prot)S.prot={foods:PFOODS(),gpk:1.6,goal:0};return S.prot}
+function protGoal(){const p=protCfg();if(p.goal)return p.goal;const w=lastWeigh();return w?Math.round(w.kg*p.gpk/5)*5:120}
+const protTot=d=>(d.pr||[]).reduce((a,x)=>a+x.g,0);
+function protSync(d){const h=H('protein');if(!h)return;const ok=protTot(d)>=protGoal(),was=!!d.h.protein;
+ if(ok&&!was){d.h.protein=true;d.prAuto=1;earn(h.coins);if(lineOf('protein'))addBond('protein',1);SFX.pop();toast(`Protein goal hit! +${h.coins} coins, +1 Bond`)}
+ else if(!ok&&was&&d.prAuto){d.h.protein=false;d.prAuto=0;earn(-h.coins);if(lineOf('protein'))addBond('protein',-1)}}
+function protModal(){const p=protCfg(),k=EDK||today(),d=D(k),tot=protTot(d),goal=protGoal(),w=lastWeigh(),m=$('modal');m.classList.remove('hide');document.body.style.overflow='hidden';
+ const cnt=n=>(d.pr||[]).filter(x=>x.n===n).length;
+ m.innerHTML=`<div class="report prot"><h3 style="margin-top:0">🥩 Protein ${EDK?'yesterday':'today'}</h3>
+ <div class="pbig"><b>${tot}g</b><span>of ${goal}g</span></div><div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
+ <p class="sub" style="margin:12px 0 6px">Tap what you've eaten</p>
+ <div class="pchips">${p.foods.map((f,j)=>`<button class="pchip ${cnt(f.n)?'on':''}" data-a="padd" data-j="${j}">${esc(f.n)} <b>${f.g}g</b>${cnt(f.n)?`<i>×${cnt(f.n)}</i>`:''}</button>`).join('')}</div>
+ <div class="addrow pcust"><input id="pcn" type="text" placeholder="Something else" aria-label="Food name"><input id="pcg" type="number" inputmode="numeric" min="1" placeholder="g" aria-label="Grams of protein"><button class="btn sm" data-a="pcustom">Add</button></div>
+ ${(d.pr||[]).length?`<p class="sub" style="margin:12px 0 6px">Eaten</p><div class="plist">${d.pr.map((x,j)=>`<div><span>${esc(x.n)}</span><b>${x.g}g</b><button data-a="prm" data-j="${j}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}</div>`:''}
+ <details class="pset"><summary>Goal and my foods</summary>
+  <div class="pgoal"><label>Goal <select id="pgpk" aria-label="Protein goal">${[1.2,1.6,2,2.2].map(v=>`<option value="${v}" ${!p.goal&&p.gpk==v?'selected':''}>${v}g per kg${w?` = ${Math.round(w.kg*v/5)*5}g`:''}</option>`).join('')}<option value="0" ${p.goal?'selected':''}>Set my own</option></select></label><input id="pgown" type="number" inputmode="numeric" placeholder="g" value="${p.goal||''}" aria-label="Your own goal in grams"><button class="btn sm" data-a="pgoal">Save</button></div>
+  <p class="sub" style="margin:6px 0 10px">${w?`Based on your last weigh-in (${w.kg} kg).`:'Log a weigh-in to work it out from your weight.'} 1.6 to 2.2g per kg is a common range for keeping muscle while losing weight.</p>
+  <div class="plist">${p.foods.map((f,j)=>`<div><span>${esc(f.n)}</span><b>${f.g}g</b><button data-a="pdel" data-j="${j}" aria-label="Delete ${esc(f.n)} from my foods">✕</button></div>`).join('')}</div>
+  <p class="sub" style="margin:6px 0 0">To add a food to your list, type it in above and tap <b>Add + save</b>.</p><button class="btn sm q" data-a="psave" style="margin-top:6px">Add + save</button>
+ </details>
+ <button class="btn" data-a="closeModal" style="margin-top:14px;width:100%">Done</button></div>`}
+function protAct(a,el){const p=protCfg(),k=EDK||today(),d=D(k);if(!d.pr)d.pr=[];
+ if(a==='padd'){const f=p.foods[+el.dataset.j];if(f){d.pr.push({n:f.n,g:f.g});SFX.pop()}}
+ else if(a==='prm'){d.pr.splice(+el.dataset.j,1)}
+ else if(a==='pcustom'||a==='psave'){const n=($('pcn').value||'').trim(),g=Math.round(+$('pcg').value);if(!n||!(g>0)){toast('Add a name and grams');return}d.pr.push({n,g});if(a==='psave'&&!p.foods.some(f=>f.n===n))p.foods.push({n,g})}
+ else if(a==='pdel'){p.foods.splice(+el.dataset.j,1)}
+ else if(a==='pgoal'){const v=+$('pgpk').value;if(v){p.gpk=v;p.goal=0}else{const g=Math.round(+$('pgown').value);if(!(g>0)){toast('Enter a goal in grams');return}p.goal=g}toast(`Goal set to ${protGoal()}g`)}
+ protSync(d);save();render();protModal()}
+
 /* ----- habit actions ----- */
 let EDK=null;
 function fixPens(k){const d=S.log[k];if(!d||!d.pen)return;let back=0,bb=0;for(const id in d.pen){const h=H(id),r=d.pen[id];if(!h)continue;const ok=isDone(h,d)||(h.type==='avoid'&&d.h.nails==='bit');
@@ -1351,7 +1390,8 @@ function rToday(){if(EDK&&EDK!==addD(today(),-1))EDK=null;const k=EDK||today(),d
  S.habits.filter(x=>x.on).forEach(x=>{const done=isDone(x,d),ln=lineOf(x.id);const bt=(ln?`<span class="lnb"><span class="bondi"></span>${esc(ln.cards[0])}</span>`:'')+stkChip(x);
   const row=(cls,meta,right,extra)=>`<div class="hab ${cls}"><div class="ic">${hi(x,34)}</div><div class="tx"><div class="nm">${esc(x.name)}</div><div class="meta">${meta}</div>${extra||''}</div>${right}</div>`;
   const chk=(a,on,lbl)=>`<button class="chk" data-a="${a}" data-id="${x.id}" aria-pressed="${on}" aria-label="${lbl}">${on?'✓':''}</button>`;
-  if(x.type==='daily')h+=row(done?'done':'',`${CN(x.coins)}${bt}${x.opt?'<span class="bonus">✨ Bonus</span>':''}`,chk('tick',done,esc(x.name)+' done'));
+  if(x.id==='protein'){const tot=protTot(d),goal=protGoal();h+=row(done?'done':'',`<b>${tot}/${goal}g</b>${CN(x.coins)}${bt}<span class="bonus">✨ Bonus</span>`,`<button class="btn sm t plog" data-a="prot" data-id="protein">+ Food</button>`,`<div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>`)}
+  else if(x.type==='daily')h+=row(done?'done':'',`${CN(x.coins)}${bt}${x.opt?'<span class="bonus">✨ Bonus</span>':''}`,chk('tick',done,esc(x.name)+' done'));
   else if(x.type==='count'){const n=d.h[x.id]||0;h+=row(done?'done':'',`<b>${n}/${x.target}</b>${CN(x.coins)}${bt}`,`<div class="cnt"><button data-a="dec" data-id="${x.id}" aria-label="One less">−</button><button data-a="inc" data-id="${x.id}" aria-label="One more">+</button></div>`,`<div class="bar"><i style="width:${Math.min(100,n/x.target*100)}%"></i></div>`)}
   else if(x.type==='avoid'){const v=d.h.nails,run=bitRun(addD(k,-1));h+=row(v==='ok'?'done':v==='bit'?'bad':'',`${CN(x.coins)}${bt}${v==='bit'?`<span class="warn">${d.nailN||1} slip${(d.nailN||1)>1?'s':''} today</span>`:run?`<span class="warn">slip = −${20+10*Math.min(run,3)}</span>`:''}`,`<div class="seg"><button class="ok ${v==='ok'?'on':''}" data-a="nailok" data-id="nails" aria-pressed="${v==='ok'}">Safe</button><button class="no ${v==='bit'?'on':''}" data-a="nailbit" data-id="nails">${v==='bit'?'Bit again':'Bit'}</button></div>`)}
   else if(x.type==='dayof'){const on=pd(k).getDay()===x.dow;if(on)h+=row(done?'done':'',`Tonight${CN(x.coins)}${bt}`,chk('tick',done,esc(x.name)+' done'));else{let n=1;while(pd(addD(k,n)).getDay()!==x.dow)n++;h+=row('off',`${DOWN[x.dow].slice(0,3)}s · ${n===1?'tomorrow':'in '+n+' days'}${bt}`,'')}}
@@ -1647,6 +1687,8 @@ document.addEventListener('click',e=>{
  if(a==='dexgo'){const i=+b.dataset.i;if(!anyOwn(i)&&!DEXALL){toast('Not owned yet');return}if(DEXOPEN===i)return;DEXLEG=false;const y0=b.getBoundingClientRect().top;DEXOPEN=i;DEXQ='';render();const el=document.querySelector(`.dexp .cl[data-i="${i}"]`);if(el)scrollBy({top:el.getBoundingClientRect().top-y0,behavior:'instant'});return}
  if(a==='dexo'){const i=+b.dataset.i;if(!anyOwn(i)&&!DEXALL){toast('Not owned yet');return}DEXLEG=false;DEXOPEN=DEXOPEN===i?null:i;render();return}
  if(a==='shinfo'){shardInfo();return}
+ if(a==='prot'){protModal();return}
+ if(['padd','prm','pcustom','psave','pdel','pgoal'].includes(a)){protAct(a,b);return}
  if(a==='pg'){turn(+b.dataset.d);return}
  if(a==='bfull'){document.body.classList.toggle('bfull');scrollTo(0,0);requestAnimationFrame(fitBinder);return}
  if(a==='bl'){BL=b.dataset.l||null;render();scrollTo(0,0);return}
