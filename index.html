@@ -1232,8 +1232,8 @@ function settle(L){const t=today();if(!S.lastDay){S.lastDay=t;return}let n=0;
 function settleAndReport(){const L=[];const l0=S.lastDay;settle(L);if(S.lastDay!==l0){S.msDrop={day:today(),prev:JSON.parse(JSON.stringify(S.ms||{}))};const yd=S.log[addD(today(),-1)];if(yd&&yd.pen&&Object.keys(yd.pen).length)L.push('Forgot to log something? Tap <b>Fix yesterday</b> on Today to set it right and get the penalty back.')}milestones(L,true);save();if(L.length)report('While you were away',L)}
 
 /* ----- protein tracker ----- */
-const PFOODS=()=>[{n:'Fuel10K choc porridge',g:13},{n:'Fuel10K 20g porridge',g:20},{n:'Protein yogurt',g:20},{n:'Bacon, 2 rashers',g:12},{n:'Hard-boiled egg',g:6},{n:'Protein bar',g:20},{n:'Protein shake',g:25},{n:'Chicken breast',g:35},{n:'HelloFresh meal',g:35},{n:'Glass of milk',g:8}];
-function protCfg(){if(!S.prot)S.prot={foods:PFOODS(),gpk:1.6,goal:0};return S.prot}
+const PFOODS=()=>[{n:'Fuel chocolate porridge',g:13},{n:'Protein yogurt',g:20},{n:'Bacon, 2 rashers',g:12},{n:'Hard-boiled egg',g:6},{n:'Protein bar',g:20},{n:'Protein shake',g:25},{n:'Chicken breast',g:35},{n:'HelloFresh meal',g:35},{n:'Glass of milk',g:8}];
+function protCfg(){if(!S.prot)S.prot={foods:PFOODS(),gpk:1.6,goal:0};const p=S.prot;if(!p.v2){p.foods=p.foods.filter(f=>f.n!=='Fuel10K 20g porridge');p.foods.forEach(f=>{if(f.n==='Fuel10K choc porridge')f.n='Fuel chocolate porridge'});p.v2=1}return p}
 function protGoal(){const p=protCfg();if(p.goal)return p.goal;const w=lastWeigh();return w?Math.round(w.kg*p.gpk/5)*5:120}
 const protTot=d=>(d.pr||[]).reduce((a,x)=>a+x.g,0);
 function protSync(d){const h=H('protein');if(!h)return;const ok=protTot(d)>=protGoal(),was=!!d.h.protein;
