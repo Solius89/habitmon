@@ -1277,12 +1277,7 @@ function protModal(){const p=protCfg(),k=EDK||today(),d=D(k),tot=protTot(d),goal
  <div class="pgridf">${p.foods.map((f,j)=>{const c=cnt(f.n),src=ficonSrc(f.n);return `<div class="ptile2 ${c?'on':''}"><button class="ptb" data-a="padd" data-j="${j}" aria-pressed="${!!c}" aria-label="${esc(f.n)}, ${f.g} grams of protein"><span class="pimg">${src?`<img src="${src}" alt="">`:`<span class="pnone">${/choc/i.test(f.n)?'🍫':'🍽️'}</span>`}</span><b class="pg">${f.g}g</b><span class="pnm">${esc(f.n)}</span></button>${c?`<button class="pc" data-a="pqty" data-j="${j}" aria-label="Had ${c}, tap to change">×${c}</button>`:''}</div>`}).join('')}</div>
  <div class="addrow pcust"><input id="pcn" type="text" placeholder="Something else" aria-label="Food name"><input id="pcg" type="number" inputmode="numeric" min="1" placeholder="g" aria-label="Grams of protein"><button class="btn sm" data-a="pcustom">Add</button></div>
  ${(d.pr||[]).length?`<p class="sub" style="margin:12px 0 6px">Eaten</p><div class="plist">${d.pr.map((x,j)=>`<div>${ficon(x.n)}<span>${esc(x.n)}</span><b>${x.g}g</b><button data-a="prm" data-j="${j}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}</div>`:''}
- <details class="pset"><summary>Goal and my foods</summary>
-  <div class="pgoal"><label>Goal <select id="pgpk" aria-label="Protein goal">${[1.2,1.6,2,2.2].map(v=>`<option value="${v}" ${!p.goal&&p.gpk==v?'selected':''}>${v}g per kg${w?` = ${Math.round(w.kg*v/5)*5}g`:''}</option>`).join('')}<option value="0" ${p.goal?'selected':''}>Set my own</option></select></label><input id="pgown" type="number" inputmode="numeric" placeholder="g" value="${p.goal||''}" aria-label="Your own goal in grams"><button class="btn sm" data-a="pgoal">Save</button></div>
-  <p class="sub" style="margin:6px 0 10px">${w?`Based on your last weigh-in (${w.kg} kg).`:'Log a weigh-in to work it out from your weight.'} 1.6 to 2.2g per kg is a common range for keeping muscle while losing weight.</p>
-  <div class="plist">${p.foods.map((f,j)=>`<div><span>${esc(f.n)}</span><b>${f.g}g</b><button data-a="pdel" data-j="${j}" aria-label="Delete ${esc(f.n)} from my foods">✕</button></div>`).join('')}</div>
-  <p class="sub" style="margin:6px 0 0">To add a food to your list, type it in above and tap <b>Add + save</b>.</p><button class="btn sm q" data-a="psave" style="margin-top:6px">Add + save</button>
- </details>
+
  <button class="btn" data-a="closeModal" style="margin-top:14px;width:100%">Done</button></div>`}
 function protAct(a,el){const p=protCfg(),k=EDK||today(),d=D(k);if(!d.pr)d.pr=[];
  if(a==='padd'){const f=p.foods[+el.dataset.j];if(f){if(d.pr.some(x=>x.n===f.n))d.pr=d.pr.filter(x=>x.n!==f.n);else{d.pr.push({n:f.n,g:f.g});SFX.pop()}}}
