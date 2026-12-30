@@ -841,6 +841,12 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .ptile2 .pc{position:absolute;top:-4px;right:-6px;background:#e9825f;color:#fff;font:800 11px Rubik,sans-serif;font-style:normal;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
 .ptile2 .pnm{font:500 11.5px/1.25 Rubik,sans-serif;margin-top:4px;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ptile2 .pimg .pc{left:auto;right:-6px;width:auto;display:inline-flex;align-items:center;justify-content:center}
+
+.ptile2{position:relative;padding-top:12px}
+.ptile2 .pg{top:6px;left:6px;bottom:auto;transform:none;font-size:11.5px;padding:2px 6px}
+.ptile2.on{background:linear-gradient(180deg,#2f8a5c,#1f6a45);box-shadow:inset 0 0 0 2px #7ee0a8}
+.ptile2.on .pg{background:#ffffff;color:#1f6a45}
+.ptile2 .pc{top:6px;right:6px;left:auto;width:22px;height:22px;min-width:0;padding:0;display:grid;place-items:center;background:#7ee0a8;color:#0f3d26;font-size:13px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1259,8 +1265,8 @@ function protModal(){const p=protCfg(),k=EDK||today(),d=D(k),tot=protTot(d),goal
  const cnt=n=>(d.pr||[]).filter(x=>x.n===n).length;
  m.innerHTML=`<div class="report prot"><h3 style="margin-top:0">🥩 Protein ${EDK?'yesterday':'today'}</h3>
  <div class="pbig"><b>${tot}g</b><span>of ${goal}g</span></div><div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
- <p class="sub" style="margin:12px 0 6px">Tap what you've eaten</p>
- <div class="pgridf">${p.foods.map((f,j)=>{const c=cnt(f.n),src=ficonSrc(f.n);return `<button class="ptile2 ${c?'on':''}" data-a="padd" data-j="${j}" aria-label="${esc(f.n)}, ${f.g} grams of protein${c?`, had ${c}`:''}"><span class="pimg">${src?`<img src="${src}" alt="">`:'<span class="pnone">🍽️</span>'}<b class="pg">${f.g}g</b>${c?`<i class="pc">×${c}</i>`:''}</span><span class="pnm">${esc(f.n)}</span></button>`}).join('')}</div>
+ <p class="sub" style="margin:12px 0 6px">Tap what you've eaten · tap again to undo</p>
+ <div class="pgridf">${p.foods.map((f,j)=>{const c=cnt(f.n),src=ficonSrc(f.n);return `<button class="ptile2 ${c?'on':''}" data-a="padd" data-j="${j}" aria-pressed="${!!c}" aria-label="${esc(f.n)}, ${f.g} grams of protein"><span class="pimg">${src?`<img src="${src}" alt="">`:'<span class="pnone">🍽️</span>'}</span><b class="pg">${f.g}g</b>${c?'<i class="pc">✓</i>':''}<span class="pnm">${esc(f.n)}</span></button>`}).join('')}</div>
  <div class="addrow pcust"><input id="pcn" type="text" placeholder="Something else" aria-label="Food name"><input id="pcg" type="number" inputmode="numeric" min="1" placeholder="g" aria-label="Grams of protein"><button class="btn sm" data-a="pcustom">Add</button></div>
  ${(d.pr||[]).length?`<p class="sub" style="margin:12px 0 6px">Eaten</p><div class="plist">${d.pr.map((x,j)=>`<div>${ficon(x.n)}<span>${esc(x.n)}</span><b>${x.g}g</b><button data-a="prm" data-j="${j}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}</div>`:''}
  <details class="pset"><summary>Goal and my foods</summary>
@@ -1271,7 +1277,7 @@ function protModal(){const p=protCfg(),k=EDK||today(),d=D(k),tot=protTot(d),goal
  </details>
  <button class="btn" data-a="closeModal" style="margin-top:14px;width:100%">Done</button></div>`}
 function protAct(a,el){const p=protCfg(),k=EDK||today(),d=D(k);if(!d.pr)d.pr=[];
- if(a==='padd'){const f=p.foods[+el.dataset.j];if(f){d.pr.push({n:f.n,g:f.g});SFX.pop()}}
+ if(a==='padd'){const f=p.foods[+el.dataset.j];if(f){const ix=d.pr.map(x=>x.n).lastIndexOf(f.n);if(ix>=0)d.pr.splice(ix,1);else{d.pr.push({n:f.n,g:f.g});SFX.pop()}}}
  else if(a==='prm'){d.pr.splice(+el.dataset.j,1)}
  else if(a==='pcustom'||a==='psave'){const n=($('pcn').value||'').trim(),g=Math.round(+$('pcg').value);if(!n||!(g>0)){toast('Add a name and grams');return}d.pr.push({n,g});if(a==='psave'&&!p.foods.some(f=>f.n===n))p.foods.push({n,g})}
  else if(a==='pdel'){p.foods.splice(+el.dataset.j,1)}
