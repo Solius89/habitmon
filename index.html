@@ -830,6 +830,17 @@ input[type=number]{flex:1;min-height:44px;padding:0 12px;border-radius:12px;bord
 .hab .plog{flex:none}
 
 .pfi{width:22px;height:22px;border-radius:50%;background:#fdf6ea;padding:2px;box-sizing:border-box;flex:none}.pchip{padding-left:6px}
+
+.pgridf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ptile2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 8px;border-radius:14px;background:#ffffff0f;text-align:center;transition:transform .1s}
+.ptile2:active{transform:scale(.95)}.ptile2:focus-visible{outline:3px solid var(--gold)}
+.ptile2.on{background:#f5c95a22;box-shadow:inset 0 0 0 2px #f5c95aa0}
+.ptile2 .pimg{position:relative;width:64px;height:64px;border-radius:50%;background:#fdf6ea;display:grid;place-items:center;box-shadow:0 2px 6px #0004}
+.ptile2 .pimg img{width:54px;height:54px}.ptile2 .pnone{font-size:30px}
+.ptile2 .pg{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f5c95a,#e9a23b);color:#2a1a00;font:800 12px Rubik,sans-serif;padding:2px 7px;border-radius:999px;box-shadow:0 1px 3px #0005;white-space:nowrap}
+.ptile2 .pc{position:absolute;top:-4px;right:-6px;background:#e9825f;color:#fff;font:800 11px Rubik,sans-serif;font-style:normal;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
+.ptile2 .pnm{font:500 11.5px/1.25 Rubik,sans-serif;margin-top:4px;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ptile2 .pimg .pc{left:auto;right:-6px;width:auto;display:inline-flex;align-items:center;justify-content:center}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".6" stop-color="#8ff0d0"/><stop offset="1" stop-color="#9ab8ff"/></linearGradient></defs></svg>
 <div id="splash" class="loading"><div class="ld"><div class="ldt">Loading Habitmon…</div><div class="ldb"><i id="ldbar"></i></div></div><div class="fan" id="fan"></div><img class="logo" src="art/logo-standard.png" alt="Habitmon"><button class="go" id="go">Tap to start</button><p class="sub2">Build habits. Open packs. Catch them all.</p></div>
@@ -1238,6 +1249,7 @@ const PFOODS=()=>[{n:'Fuel chocolate porridge',g:13},{n:'Overnight oats with fru
 function protCfg(){if(!S.prot)S.prot={foods:PFOODS(),gpk:1.6,goal:0};const p=S.prot;if(!p.v2){p.foods=p.foods.filter(f=>f.n!=='Fuel10K 20g porridge');p.foods.forEach(f=>{if(f.n==='Fuel10K choc porridge')f.n='Fuel chocolate porridge'});p.v2=1}if(!p.v3){if(!p.foods.some(f=>/Graham/.test(f.n)))p.foods.splice(1,0,{n:'Graham\'s strawberry pouch',g:25});p.v3=1}if(!p.v4){if(!p.foods.some(f=>/M(ü|u)ller/.test(f.n)))p.foods.splice(2,0,{n:'Müller protein mousse',g:20});p.v4=1}if(!p.v5){p.foods.forEach(f=>{if(f.n==='Bacon, 2 rashers'&&f.g===12)f.g=10});const bi=p.foods.findIndex(f=>f.n==='Bacon, 2 rashers');if(!p.foods.some(f=>/sandwich/i.test(f.n)))p.foods.splice(bi<0?3:bi,0,{n:'Bacon sandwich, 2 rashers',g:17});p.v5=1}if(!p.v6){if(!p.foods.some(f=>/tuna pasta/i.test(f.n))){const hi=p.foods.findIndex(f=>/HelloFresh/.test(f.n));p.foods.splice(hi<0?p.foods.length:hi+1,0,{n:'Tuna pasta, a bowl',g:25})}p.v6=1}if(!p.v7){p.foods.forEach(f=>{if(f.n==='Tuna pasta, a bowl'&&f.g===25)f.g=35});p.v7=1}if(!p.v8){if(!p.foods.some(f=>/overnight/i.test(f.n)))p.foods.splice(1,0,{n:'Overnight oats with fruit',g:28});p.v8=1}return p}
 function protGoal(){const p=protCfg();if(p.goal)return p.goal;const w=lastWeigh();return w?Math.round(w.kg*p.gpk/5)*5:120}
 const FICON=[[/porridge/i,'porridge'],[/overnight/i,'yogurt'],[/graham|pouch/i,'pouch'],[/mousse/i,'mousse'],[/yog/i,'yogurt'],[/sandwich|sarnie/i,'baconsarnie'],[/bacon/i,'bacon'],[/egg/i,'egg'],[/bar\b/i,'bar'],[/shake/i,'shake'],[/chicken/i,'chicken'],[/hellofresh|meal/i,'meal'],[/tuna/i,'tunapasta'],[/milk/i,'milk']];
+const ficonSrc=n=>{const m=FICON.find(([r])=>r.test(n));return m?`art/food-${m[1]}.png`:''};
 const ficon=n=>{const m=FICON.find(([r])=>r.test(n));return m?`<img class="pfi" src="art/food-${m[1]}.png" alt="">`:''};
 const protTot=d=>(d.pr||[]).reduce((a,x)=>a+x.g,0);
 function protSync(d){const h=H('protein');if(!h)return;const ok=protTot(d)>=protGoal(),was=!!d.h.protein;
@@ -1248,7 +1260,7 @@ function protModal(){const p=protCfg(),k=EDK||today(),d=D(k),tot=protTot(d),goal
  m.innerHTML=`<div class="report prot"><h3 style="margin-top:0">🥩 Protein ${EDK?'yesterday':'today'}</h3>
  <div class="pbig"><b>${tot}g</b><span>of ${goal}g</span></div><div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
  <p class="sub" style="margin:12px 0 6px">Tap what you've eaten</p>
- <div class="pchips">${p.foods.map((f,j)=>`<button class="pchip ${cnt(f.n)?'on':''}" data-a="padd" data-j="${j}">${ficon(f.n)}${esc(f.n)} <b>${f.g}g</b>${cnt(f.n)?`<i>×${cnt(f.n)}</i>`:''}</button>`).join('')}</div>
+ <div class="pgridf">${p.foods.map((f,j)=>{const c=cnt(f.n),src=ficonSrc(f.n);return `<button class="ptile2 ${c?'on':''}" data-a="padd" data-j="${j}" aria-label="${esc(f.n)}, ${f.g} grams of protein${c?`, had ${c}`:''}"><span class="pimg">${src?`<img src="${src}" alt="">`:'<span class="pnone">🍽️</span>'}<b class="pg">${f.g}g</b>${c?`<i class="pc">×${c}</i>`:''}</span><span class="pnm">${esc(f.n)}</span></button>`}).join('')}</div>
  <div class="addrow pcust"><input id="pcn" type="text" placeholder="Something else" aria-label="Food name"><input id="pcg" type="number" inputmode="numeric" min="1" placeholder="g" aria-label="Grams of protein"><button class="btn sm" data-a="pcustom">Add</button></div>
  ${(d.pr||[]).length?`<p class="sub" style="margin:12px 0 6px">Eaten</p><div class="plist">${d.pr.map((x,j)=>`<div>${ficon(x.n)}<span>${esc(x.n)}</span><b>${x.g}g</b><button data-a="prm" data-j="${j}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')}</div>`:''}
  <details class="pset"><summary>Goal and my foods</summary>
